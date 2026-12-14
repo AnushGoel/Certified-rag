@@ -429,66 +429,82 @@ with tabs[0]:
 with tabs[1]:
     st.markdown("## Query explorer")
 
-    if FAIL.empty:
-        st.info("No per-query records in this bundle.")
+    # Only rows that carry the question text belong in a question search.
+    #
+    # failures.jsonl holds 1,298 rows: 648 real test questions, 150 ablated
+    # controls and 500 perturbations. The latter two are synthetic variants
+    # recorded without their text, so they ranked as blank entries and padded
+    # the picker with unusable rows. They belong in Diagnostics and
+    # Robustness, where they are analysed, not in a question search.
+    SEARCHABLE = FAIL[FAIL["query"].astype(str).str.strip() != ""].copy() \
+        if "query" in FAIL.columns else FAIL.iloc[0:0]
+
+    if SEARCHABLE.empty:
+        st.info("No per-query question text in this bundle.")
     else:
         q = st.text_input(
-            "Ask a question, or search the evaluated set",
-            placeholder="e.g. how is a roth conversion taxed",
-            help="Ranked by shared rare vocabulary against the "
-                 f"{len(FAIL)} evaluated questions. Always returns the "
-                 "closest matches.")
+            f"Search the {len(SEARCHABLE)} evaluated questions",
+            placeholder="e.g. roth conversion tax, wash sale, index fund fees",
+            help="Ranked by shared rare vocabulary. This searches the "
+                 "evaluated set — it does not answer new questions; see the "
+                 "note below the results for why.")
 
-        texts = tuple(FAIL["query"].astype(str).tolist())
+        texts = tuple(SEARCHABLE["query"].astype(str).tolist())
         index = build_query_index(texts)
-        pool, top, known, unknown = FAIL.copy(), None, [], []
+        pool, top, known, unknown = SEARCHABLE.copy(), None, [], []
 
         if q.strip():
             scores, known, unknown = rank_queries(q, index)
             order = np.argsort(-scores)
-            pool = FAIL.iloc[order].copy()
+            pool = SEARCHABLE.iloc[order].copy()
             pool["match"] = scores[order].round(3)
             top = float(pool["match"].iloc[0]) if len(pool) else 0.0
         else:
             pool["match"] = np.nan
 
-        # The limitation is only worth stating when the search did badly.
-        # Leading every result with it — including an exact match — buries
-        # the thing the reader came for.
-        if q.strip() and not known:
-            st.info(
-                f"Nothing in \u201c{q}\u201d is a term this corpus uses. FiQA is "
-                "personal-finance questions: taxes, retirement accounts, "
-                "ETFs, mortgages, brokerage mechanics. The list below is "
-                "ranked but the ranking is meaningless here."
-            )
-        elif q.strip() and top is not None and top < 0.20:
-            st.warning(
-                f"**No close match.** The nearest evaluated question shares "
-                f"only {top:.0%} of the distinctive vocabulary in "
-                f"\u201c{q}\u201d"
-                + (f"; {', '.join(unknown[:5])} "
-                   f"{'does' if len(unknown) == 1 else 'do'} not appear in "
-                   "this corpus at all" if unknown else "")
-                + ". Showing the nearest the evaluated set gets — the trace "
-                  "below is that question's, not yours."
-            )
-            with st.expander("Why your question cannot be answered here", False):
-                st.markdown(f"""
-Answering \u201c{q}\u201d would mean embedding it, searching 78,423 passages,
-reranking the top 50 and generating from a 1.5B model with a LoRA adapter —
-roughly 4 GB of weights.
+        # Always say what the search did with what was typed.
+        #
+        # An earlier version printed this only for middling matches, so a
+        # *good* match produced no feedback at all and the result looked
+        # like it had arrived from nowhere. The connection between the box
+        # and the trace below is the one thing this panel must make obvious.
+        if q.strip():
+            if not known:
+                st.info(
+                    f"**“{q}”** — none of these words appear in this corpus. "
+                    "FiQA is personal-finance questions: taxes, retirement "
+                    "accounts, ETFs, mortgages, brokerage mechanics. The "
+                    "ranking below is meaningless; try a finance term, or "
+                    "pick a question from the list."
+                )
+            else:
+                tone = TEAL if top >= 0.45 else (AMBER if top >= 0.20 else CORAL)
+                word = ("strong match" if top >= 0.45 else
+                        "partial match" if top >= 0.20 else "weak match")
+                st.markdown(
+                    f'<div style="border-left:3px solid {tone};padding:.55rem '
+                    f'0 .55rem .9rem;margin:.3rem 0 .9rem 0;font-size:.92rem;">'
+                    f'Searched <b>“{q}”</b> &nbsp;·&nbsp; '
+                    f'<span style="color:{tone};font-weight:600;">{word}</span> '
+                    f'at <b>{top:.0%}</b> vocabulary overlap'
+                    + (f' &nbsp;·&nbsp; <span style="color:{MUTED};">not in '
+                       f'this corpus: {", ".join(unknown[:4])}</span>'
+                       if unknown else "")
+                    + '</div>', unsafe_allow_html=True)
 
-The deeper reason is not the weights. **A conformal bound is a statement
-about a calibrated population, not about one prediction.** The certificate
-says that among the answers the rule chooses to give, at most α are wrong, on
-data drawn like the calibration set. It says nothing about an individual
-answer, and nothing at all about a question from a different distribution.
-
-An answer could be produced but not certified, and showing it beside
-certified numbers would misrepresent what the guarantee covers. To answer
-arbitrary questions, run the pipeline: `python run_rag.py`.
-""")
+                # Showing the ranking is what proves the search ran.
+                head = pool.head(5)[["match", "query_id", "query"]].copy()
+                head["query"] = head["query"].astype(str).str.slice(0, 78)
+                with st.expander(f"Top 5 of {len(pool)} ranked matches", False):
+                    st.dataframe(
+                        head, hide_index=True, use_container_width=True,
+                        column_config={
+                            "match": st.column_config.ProgressColumn(
+                                "overlap", min_value=0.0, max_value=1.0,
+                                format="%.2f", width="small"),
+                            "query_id": st.column_config.TextColumn(
+                                "id", width="small"),
+                            "query": st.column_config.TextColumn("question")})
 
         if not pool.empty:
             labels = {}
@@ -496,11 +512,12 @@ arbitrary questions, run the pipeline: `python run_rag.py`.
                 m = getattr(r, "match", float("nan"))
                 tag = "" if (isinstance(m, float) and np.isnan(m)) else f"[{m:.2f}] "
                 labels[f"{tag}{r.query_id} \u00b7 {str(r.query)[:84]}"] = r.query_id
-            pick = st.selectbox("Evaluated query", list(labels),
-                                label_visibility="collapsed")
+            pick = st.selectbox(
+                "Trace which question" + (" (ranked best first)" if q.strip() else ""),
+                list(labels))
             qid = str(labels[pick])
 
-            rec = FAIL[FAIL.query_id.astype(str) == qid].iloc[0]
+            rec = SEARCHABLE[SEARCHABLE.query_id.astype(str) == qid].iloc[0]
             oc = OUT[OUT.query_id.astype(str) == qid]
             oc = oc.iloc[0] if len(oc) else None
             sub = (RUNS[(RUNS.query_id.astype(str) == qid) &
@@ -508,9 +525,9 @@ arbitrary questions, run the pipeline: `python run_rag.py`.
                    if not RUNS.empty else pd.DataFrame())
 
             st.divider()
-            if q.strip() and top is not None and 0.20 <= top < 0.999:
-                st.caption(f"Closest evaluated question — {top:.0%} vocabulary "
-                           f"overlap with what you typed.")
+            st.caption("Evaluated question · "
+                       + ("selected from the ranking above"
+                          if q.strip() else "browse, or search to rank"))
             st.markdown(f"### {rec['query']}")
 
             # ---- the verdict, first ------------------------------------

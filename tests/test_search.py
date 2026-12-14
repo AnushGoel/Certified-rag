@@ -137,6 +137,36 @@ def test_ranking_never_returns_an_empty_result(index):
         assert len(s) == len(CORPUS)
 
 
+def test_only_rows_with_question_text_are_searchable():
+    """
+    failures.jsonl mixes 648 real questions with 650 synthetic variants —
+    ablated controls and perturbations — recorded without their text. They
+    ranked as blank entries and padded the picker with unusable rows.
+
+    This is the filter the explorer applies. The variants are still analysed,
+    in Diagnostics and Robustness; they just are not questions to search.
+    """
+    import pandas as pd
+
+    frame = pd.DataFrame({
+        "query_id": ["10034", "perturb-typos-10034", "ablated-99", "10039"],
+        "query": ["Tax implications of holding EWU", "", "", "Stock quotes?"],
+    })
+    searchable = frame[frame["query"].astype(str).str.strip() != ""]
+    assert len(searchable) == 2
+    assert not searchable.query_id.astype(str).str.contains(
+        "perturb|ablated|null").any()
+
+
+def test_blank_text_never_outranks_a_real_question(index):
+    """A blank entry shares no vocabulary, so it must score zero — and a real
+    partial match must beat it."""
+    idx = build_query_index(CORPUS + ["", "   "])
+    s, _, _ = rank_queries("capital gains", idx)
+    assert s[-1] == 0.0 and s[-2] == 0.0
+    assert s[:len(CORPUS)].max() > 0.0
+
+
 def test_scores_are_bounded(index):
     for q in ("wash sale", "capital gains tax house", "roth"):
         s, _, _ = rank_queries(q, index)
