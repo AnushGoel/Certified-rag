@@ -42,6 +42,12 @@ minimum certifiable sample ⌈ln δ / ln(1−α)⌉ rises as α falls.
 groundedness + refusal margin; at α = 0.40 retrieval + groundedness overtakes
 it. A single reported operating point hides that.
 
+**The nearest evaluated question to whatever you type.** The search ranks
+rather than filters, scoring rare words above common ones and counting words
+that appear nowhere in the corpus *against* the match. Two earlier versions
+both scored a sentence of function words as a near-perfect hit; the current
+one does not, and `tests/test_search.py` keeps it that way.
+
 **The decision on one query.** The explorer shows, for any evaluated query,
 how far each score sits above or below its certified threshold. One query in
 the test set is *correct* and abstained on by a slack of 0.026 — the price of

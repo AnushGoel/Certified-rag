@@ -137,6 +137,81 @@ def nm(x, nd=4):
     return "—" if x is None or (isinstance(x, float) and np.isnan(x)) else f"{float(x):.{nd}f}"
 
 
+# IDF-weighted overlap, built once over the evaluated queries. Ranking rather
+# than filtering means the box never returns nothing: the closest questions
+# are always shown, with how close they are.
+# Function words carry no information about *which* question was meant. A
+# frequency cut was tried first and is the wrong tool: at a 3% threshold it
+# also discards "credit" and "account", which are topical in a finance
+# corpus. Grammatical role is the right criterion, so the list is explicit.
+STOPWORDS = frozenset("""
+a an the this that these those and or but if then than so because as of in on
+at to for from by with without about into over under again further is are was
+were be been being am do does did doing have has had having can could should
+would will shall may might must it its it's i me my mine we us our you your
+he him his she her they them their what which who whom when where why how all
+any both each few more most other some such no nor not only own same too very
+just now here there also get got
+""".split())
+
+
+@st.cache_data(show_spinner=False)
+def build_query_index(texts: tuple[str, ...]) -> dict:
+    """
+    IDF over the evaluated questions, with function words removed.
+
+    `unseen_idf` is the weight given to a word appearing nowhere in the
+    corpus. It is what makes an unmatched rare word count *against* a match
+    rather than being quietly dropped from both sides of the ratio — without
+    it, a sentence of stopwords scored 0.79.
+    """
+    import collections
+    import re as _re
+    toks = [set(_re.findall(r"[a-z0-9']{2,}", t.lower())) - STOPWORDS
+            for t in texts]
+    df = collections.Counter()
+    for t in toks:
+        df.update(t)
+    n = max(len(toks), 1)
+    idf = {w: float(np.log(1 + n / (1 + c))) for w, c in df.items()}
+    return {"tokens": [sorted(t) for t in toks], "idf": idf, "vocab": set(idf),
+            "n": n, "unseen_idf": float(np.log(1 + n)), "dropped": STOPWORDS}
+
+
+def rank_queries(query: str, index: dict) -> tuple[np.ndarray, list[str], list[str]]:
+    """
+    Score every evaluated question against the typed text.
+
+        score = (IDF mass shared) / (IDF mass asked for)
+
+    The denominator includes words that appear **nowhere** in the corpus,
+    weighted as if they were maximally rare. Without that, "my name is anush
+    goel" scored 0.79 — the distinctive words were dropped from both sides,
+    so matching three stopwords looked like a near-perfect hit. Counting them
+    against the score puts it where it belongs.
+
+    Returns the scores, the terms that exist in the corpus, and the terms
+    that do not — a search sharing no vocabulary at all is a different
+    situation from one that merely ranks badly, and the two deserve
+    different messages.
+    """
+    import re as _re
+    terms = sorted(set(_re.findall(r"[a-z0-9']{2,}", query.lower())))
+    informative = [t for t in terms if t not in STOPWORDS]
+    known = [t for t in informative if t in index["vocab"]]
+    unknown = [t for t in informative if t not in index["vocab"]]
+    if not known:
+        return np.zeros(index["n"]), known, unknown
+
+    want = {t: index["idf"][t] for t in known}
+    denom = sum(want.values()) + len(unknown) * index["unseen_idf"]
+    denom = denom or 1.0
+    scores = np.array([
+        sum(w for t, w in want.items() if t in set(tok)) / denom
+        for tok in index["tokens"]], dtype=float)
+    return scores, known, unknown
+
+
 # ==========================================================================
 # live recalibration — the centrepiece
 # ==========================================================================
@@ -367,26 +442,83 @@ with tabs[1]:
         st.info("No per-query records in this bundle.")
     else:
         q = st.text_input(
-            "Search the evaluated queries",
-            placeholder="e.g. roth conversion, capital gains, ETF, wash sale",
-            help="Matches against the 648 held-out FiQA test questions.")
+            "Ask a question, or search the evaluated set",
+            placeholder="e.g. how is a roth conversion taxed",
+            help="Ranked by shared rare vocabulary against the 648 held-out "
+                 "FiQA test questions. Always returns the closest matches.")
+
+        texts = tuple(FAIL["query"].astype(str).tolist())
+        index = build_query_index(texts)
         pool = FAIL.copy()
+
         if q.strip():
-            terms = [t for t in q.lower().split() if len(t) > 1]
-            mask = pool["query"].astype(str).str.lower().apply(
-                lambda s: all(t in s for t in terms))
-            pool = pool[mask]
-            if pool.empty:
-                st.warning(
-                    f"No evaluated query matches “{q}”. The test set is 648 "
-                    "FiQA questions; to answer an arbitrary question you would "
-                    "run the pipeline locally:  `python run_rag.py --only 9`."
+            scores, known, unknown = rank_queries(q, index)
+            order = np.argsort(-scores)
+            pool = FAIL.iloc[order].copy()
+            pool["match"] = scores[order].round(3)
+            top = float(pool["match"].iloc[0]) if len(pool) else 0.0
+
+            if not known:
+                st.info(
+                    f"Nothing in “{q}” is a term this corpus uses. FiQA is "
+                    "personal-finance questions — taxes, retirement accounts, "
+                    "ETFs, mortgages, brokerage mechanics. Try a finance term, "
+                    "or pick from the list below."
                 )
+            elif top < 0.20:
+                st.warning(
+                    f"Weak match: the closest evaluated question shares only "
+                    f"{top:.0%} of the distinctive vocabulary in “{q}”"
+                    + (f", and {', '.join(unknown[:5])} "
+                       f"{'does' if len(unknown) == 1 else 'do'} not appear in "
+                       f"this corpus at all" if unknown else "")
+                    + ". The ranked list is still the nearest the evaluated "
+                      "set gets."
+                )
+            else:
+                st.caption(
+                    f"Closest match shares **{top:.0%}** of the distinctive "
+                    "vocabulary, scoring rare words above common ones."
+                    + (f" Not in this corpus: {', '.join(unknown[:5])}."
+                       if unknown else "")
+                )
+
+            with st.expander(
+                    "Why this does not answer your question directly", False):
+                st.markdown(f"""
+Answering “{q}” would mean embedding it, searching 78,423 passages, reranking
+the top 50, and generating from a 1.5B model with a LoRA adapter — roughly
+4 GB of weights.
+
+The deeper reason is not the weights. **A conformal bound is a statement
+about a calibrated population, not about one prediction.** The certificate on
+this page says that among the answers the rule chooses to give, at most α are
+wrong — on data drawn like the calibration set. It says nothing about any
+individual answer, and it says nothing at all about a question drawn from a
+different distribution.
+
+So an answer to an arbitrary typed question could be produced, but not
+certified, and showing it beside certified numbers would misrepresent what
+the guarantee covers.
+
+To answer arbitrary questions, run the pipeline locally:
+
+```bash
+python run_rag.py                 # full pipeline, ~2 h on an L4
+python run_rag.py --only 9        # generation only, if artefacts exist
+```
+""")
+        else:
+            pool["match"] = np.nan
+
         if not pool.empty:
-            st.caption(f"{len(pool)} of {len(FAIL)} queries match.")
-            labels = {f"{r.query_id} · {str(r.query)[:88]}": r.query_id
-                      for r in pool.head(300).itertuples()}
-            pick = st.selectbox("Query", list(labels), label_visibility="collapsed")
+            labels = {}
+            for r in pool.head(60).itertuples():
+                m = getattr(r, "match", float("nan"))
+                tag = "" if (isinstance(m, float) and np.isnan(m)) else f"[{m:.2f}] "
+                labels[f"{tag}{r.query_id} · {str(r.query)[:84]}"] = r.query_id
+            pick = st.selectbox("Evaluated query", list(labels),
+                                label_visibility="collapsed")
             qid = str(labels[pick])
 
             rec = FAIL[FAIL.query_id.astype(str) == qid].iloc[0]
