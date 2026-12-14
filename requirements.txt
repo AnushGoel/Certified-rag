@@ -1,0 +1,12 @@
+# Streamlit Community Cloud installs THIS file by name — a differently named
+# requirements file is ignored, which is how a missing dependency once took
+# the deployed app down while it imported cleanly on a laptop.
+#
+# The app refits the conformal certificate in-session with rag.abstention.
+# That needs no SciPy: the Clopper-Pearson bound is computed by bisection on
+# the binomial CDF, verified against scipy.stats.beta.ppf to 1e-12 in the
+# test suite. No torch, no transformers — the app renders and recalibrates,
+# it does not run inference.
+streamlit>=1.32
+pandas>=2.0
+numpy>=1.24

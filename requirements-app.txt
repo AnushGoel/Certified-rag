@@ -1,5 +1,3 @@
-# Streamlit results explorer — reads results/analysis.json only.
-# No torch, no transformers: the pipeline computed every number already.
-streamlit>=1.32
-pandas>=2.0
-numpy>=1.24
+# Kept as an alias so older instructions still work. Streamlit Community
+# Cloud reads requirements.txt, so that is the file that matters.
+-r requirements.txt

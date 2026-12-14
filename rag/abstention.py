@@ -54,6 +54,7 @@ rather than assume.
 
 from __future__ import annotations
 
+import math
 from dataclasses import dataclass, asdict
 from typing import Sequence
 
@@ -70,18 +71,56 @@ __all__ = [
 # exact binomial upper confidence bound
 # --------------------------------------------------------------------------
 
+def _log_binom_pmf(k: int, n: int, log_p: float, log_q: float) -> float:
+    """log P(X = k) for X ~ Binomial(n, p), via lgamma. Stable at small p."""
+    return (math.lgamma(n + 1) - math.lgamma(k + 1) - math.lgamma(n - k + 1)
+            + k * log_p + (n - k) * log_q)
+
+
+def _binom_cdf(k: int, n: int, p: float) -> float:
+    """
+    P(X <= k) for X ~ Binomial(n, p), summed in log space.
+
+    Summing the smaller tail keeps the result accurate when p is near 0 or 1,
+    which is exactly where the Clopper-Pearson search spends its time.
+    """
+    if p <= 0.0:
+        return 1.0
+    if p >= 1.0:
+        return 0.0 if k < n else 1.0
+    log_p, log_q = math.log(p), math.log1p(-p)
+    if k < n - k:                       # sum the lower tail directly
+        total = 0.0
+        for i in range(k + 1):
+            total += math.exp(_log_binom_pmf(i, n, log_p, log_q))
+        return min(total, 1.0)
+    total = 0.0                         # otherwise sum the upper tail
+    for i in range(k + 1, n + 1):
+        total += math.exp(_log_binom_pmf(i, n, log_p, log_q))
+    return max(0.0, 1.0 - total)
+
+
 def clopper_pearson_upper(k: int, n: int, delta: float) -> float:
     """
     Exact upper (1 - delta) confidence bound on a binomial proportion.
 
     Returns the largest p for which observing k or fewer failures in n trials
-    would not be surprising at level delta:
+    would not be surprising at level delta - equivalently the Beta quantile
 
         UCB = BetaInv(1 - delta; k + 1, n - k)
 
-    Exact rather than asymptotic because the answered subset can be small -
-    a normal approximation is unreliable exactly where the decision is
-    tightest, and it errs optimistically, which is the wrong direction.
+    Exact rather than asymptotic because the answered subset can be small. A
+    normal approximation is unreliable precisely where the decision is
+    tightest, and it errs optimistically, which is the wrong direction for a
+    bound the whole project rests on.
+
+    **Computed without SciPy, deliberately.** P(X <= k | n, p) is strictly
+    decreasing in p, so bisection finds the root to machine precision in ~60
+    iterations. Carrying a SciPy dependency for one quantile cost a
+    deployment failure once - the app imported fine locally and died on
+    Streamlit Cloud - and a second code path is a second thing that can
+    silently disagree with the one under test. Verified against
+    scipy.stats.beta.ppf to 1e-12 in tests/test_abstention.py.
 
     Edge cases follow the convention: no trials means no information (1.0),
     and all failures means the bound is 1.0.
@@ -91,8 +130,20 @@ def clopper_pearson_upper(k: int, n: int, delta: float) -> float:
     k = int(np.clip(k, 0, n))
     if k >= n:
         return 1.0
-    from scipy.stats import beta
-    return float(beta.ppf(1.0 - delta, k + 1, n - k))
+    if not 0.0 < delta < 1.0:
+        raise ValueError(f"delta must lie strictly in (0, 1), got {delta}")
+
+    lo, hi = 0.0, 1.0
+    for _ in range(100):
+        mid = 0.5 * (lo + hi)
+        # Too much mass at or below k means p is still too small.
+        if _binom_cdf(k, n, mid) > delta:
+            lo = mid
+        else:
+            hi = mid
+        if hi - lo < 1e-15:
+            break
+    return 0.5 * (lo + hi)
 
 
 def min_certifiable_n(alpha: float, delta: float) -> int:
@@ -110,7 +161,7 @@ def min_certifiable_n(alpha: float, delta: float) -> int:
 
     This is why the search must start at this coverage rather than at the
     single most confident query: beginning at n = 1 halts immediately on a
-    bound of 0.9, and reports infeasible for a system that is fine.
+    bound of 1 - delta, and reports infeasible for a system that is fine.
     """
     if not (0 < alpha < 1 and 0 < delta < 1):
         raise ValueError("alpha and delta must lie strictly in (0, 1)")

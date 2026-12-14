@@ -34,6 +34,74 @@ def test_clopper_pearson_matches_closed_form():
             1 - 0.05 ** (1 / n), abs=1e-9)
 
 
+def test_clopper_pearson_needs_no_scipy():
+    """
+    The bound is computed by bisection on the binomial CDF, not by
+    scipy.stats.beta.ppf.
+
+    This is a deployment regression test. The app imported cleanly on a
+    laptop and died on Streamlit Cloud, because the host installs
+    requirements.txt and the dependency was declared in a differently named
+    file. Removing the dependency removes the whole class of failure - and
+    removes a second code path that could silently disagree with the one
+    under test.
+    """
+    import ast as _ast
+
+    import rag.abstention as ab
+    tree = _ast.parse(Path(ab.__file__).read_text())
+    imported = set()
+    for node in _ast.walk(tree):
+        if isinstance(node, _ast.Import):
+            imported |= {a.name.split(".")[0] for a in node.names}
+        elif isinstance(node, _ast.ImportFrom) and node.module:
+            imported.add(node.module.split(".")[0])
+    assert "scipy" not in imported, (
+        f"abstention.py imports scipy; found {sorted(imported)}")
+
+    # And prove it at runtime: the bound must compute with scipy blocked.
+    import builtins
+    real = builtins.__import__
+
+    def blocked(name, *a, **k):
+        if name.split(".")[0] == "scipy":
+            raise ImportError("scipy blocked for this test")
+        return real(name, *a, **k)
+
+    builtins.__import__ = blocked
+    try:
+        assert clopper_pearson_upper(0, 10, 0.05) == pytest.approx(
+            1 - 0.05 ** 0.1, abs=1e-12)
+    finally:
+        builtins.__import__ = real
+
+
+def test_clopper_pearson_matches_scipy_when_available():
+    """Agreement to 1e-12 against the reference implementation, where it is
+    installed. Skipped rather than failed where it is not, so the suite runs
+    in the same minimal environment the app deploys into."""
+    try:
+        from scipy.stats import beta
+    except ImportError:
+        pytest.skip("scipy not installed")
+    worst = 0.0
+    for n in (1, 2, 5, 10, 22, 45, 100, 324, 648):
+        for k in {0, 1, 2, n // 2, n - 1, n}:
+            if not 0 <= k <= n:
+                continue
+            for d in (0.01, 0.05, 0.10, 0.20):
+                got = clopper_pearson_upper(k, n, d)
+                want = 1.0 if k >= n else float(beta.ppf(1 - d, k + 1, n - k))
+                worst = max(worst, abs(got - want))
+    assert worst < 1e-12, f"max deviation {worst:.2e}"
+
+
+def test_clopper_pearson_rejects_bad_delta():
+    for bad in (0.0, 1.0, -0.1, 1.5):
+        with pytest.raises(ValueError):
+            clopper_pearson_upper(1, 10, bad)
+
+
 def test_clopper_pearson_edge_cases():
     assert clopper_pearson_upper(0, 0, 0.05) == 1.0      # no data, no info
     assert clopper_pearson_upper(10, 10, 0.05) == 1.0    # all failed

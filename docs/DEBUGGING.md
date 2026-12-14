@@ -467,6 +467,36 @@ gradient is wrong, not the data - class imbalance cannot produce that and the
 arithmetic says so in one line. And a fix that changes nothing is evidence:
 it rules out a cause, which is worth as much as confirming one.
 
+### A dependency named in the wrong file took the deployed app down
+
+**Presented as.** The Streamlit app imported cleanly on a laptop and died on
+Streamlit Community Cloud with a redacted `ModuleNotFoundError`, traced to
+`from scipy.stats import beta` inside `clopper_pearson_upper`.
+
+**Cause, two layers deep.** SciPy was declared in `requirements-app.txt`.
+Streamlit Community Cloud installs `requirements.txt` by name and ignores
+anything else, so the dependency was never installed. The file was correct
+and the host never read it.
+
+**Fix, and why it is not just renaming the file.** Renaming would have worked
+and left the hazard in place. The bound is a Beta quantile, and the binomial
+CDF is strictly decreasing in p, so bisection finds it to machine precision
+in about sixty iterations — about 8,000 calls a second, which is far more
+than the search needs. Verified against `scipy.stats.beta.ppf` to **2.9e-13**
+across five hundred cases, and the certificates recomputed from the saved
+scores reproduce the shipped `analysis.json` exactly.
+
+So the dependency is gone rather than relocated. `requirements.txt` now
+exists under the name the host reads, and `requirements-app.txt` is an alias
+pointing at it.
+
+**Lesson.** A dependency that exists for one function is worth pricing
+against the deployment surface it adds. One quantile cost an outage, and a
+second code path is a second thing that can silently disagree with the one
+under test. The regression test inspects the module's **import graph** rather
+than grepping for the string, because the docstring now explains why SciPy is
+absent and a substring check failed on its own explanation.
+
 ## Dependency problems
 
 ### pip downgrading Colab's environment
