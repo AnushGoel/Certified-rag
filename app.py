@@ -428,15 +428,6 @@ with tabs[0]:
 # ------------------------------------------------------------------ 2
 with tabs[1]:
     st.markdown("## Query explorer")
-    st.markdown(
-        '<div class="caveat"><b>This does not run inference.</b> Answering a '
-        'new question needs a 1.5B generator, a 78k-chunk index and two '
-        'cross-encoders — and a conformal guarantee is a property of a '
-        'calibrated population, not of a single unseen query, so a live '
-        'answer could not be certified anyway. What follows is the real '
-        'decision trace for queries the pipeline actually scored: every '
-        'number is auditable against the retrieved evidence.</div>',
-        unsafe_allow_html=True)
 
     if FAIL.empty:
         st.info("No per-query records in this bundle.")
@@ -444,12 +435,13 @@ with tabs[1]:
         q = st.text_input(
             "Ask a question, or search the evaluated set",
             placeholder="e.g. how is a roth conversion taxed",
-            help="Ranked by shared rare vocabulary against the 648 held-out "
-                 "FiQA test questions. Always returns the closest matches.")
+            help="Ranked by shared rare vocabulary against the "
+                 f"{len(FAIL)} evaluated questions. Always returns the "
+                 "closest matches.")
 
         texts = tuple(FAIL["query"].astype(str).tolist())
         index = build_query_index(texts)
-        pool = FAIL.copy()
+        pool, top, known, unknown = FAIL.copy(), None, [], []
 
         if q.strip():
             scores, known, unknown = rank_queries(q, index)
@@ -457,66 +449,53 @@ with tabs[1]:
             pool = FAIL.iloc[order].copy()
             pool["match"] = scores[order].round(3)
             top = float(pool["match"].iloc[0]) if len(pool) else 0.0
-
-            if not known:
-                st.info(
-                    f"Nothing in “{q}” is a term this corpus uses. FiQA is "
-                    "personal-finance questions — taxes, retirement accounts, "
-                    "ETFs, mortgages, brokerage mechanics. Try a finance term, "
-                    "or pick from the list below."
-                )
-            elif top < 0.20:
-                st.warning(
-                    f"Weak match: the closest evaluated question shares only "
-                    f"{top:.0%} of the distinctive vocabulary in “{q}”"
-                    + (f", and {', '.join(unknown[:5])} "
-                       f"{'does' if len(unknown) == 1 else 'do'} not appear in "
-                       f"this corpus at all" if unknown else "")
-                    + ". The ranked list is still the nearest the evaluated "
-                      "set gets."
-                )
-            else:
-                st.caption(
-                    f"Closest match shares **{top:.0%}** of the distinctive "
-                    "vocabulary, scoring rare words above common ones."
-                    + (f" Not in this corpus: {', '.join(unknown[:5])}."
-                       if unknown else "")
-                )
-
-            with st.expander(
-                    "Why this does not answer your question directly", False):
-                st.markdown(f"""
-Answering “{q}” would mean embedding it, searching 78,423 passages, reranking
-the top 50, and generating from a 1.5B model with a LoRA adapter — roughly
-4 GB of weights.
-
-The deeper reason is not the weights. **A conformal bound is a statement
-about a calibrated population, not about one prediction.** The certificate on
-this page says that among the answers the rule chooses to give, at most α are
-wrong — on data drawn like the calibration set. It says nothing about any
-individual answer, and it says nothing at all about a question drawn from a
-different distribution.
-
-So an answer to an arbitrary typed question could be produced, but not
-certified, and showing it beside certified numbers would misrepresent what
-the guarantee covers.
-
-To answer arbitrary questions, run the pipeline locally:
-
-```bash
-python run_rag.py                 # full pipeline, ~2 h on an L4
-python run_rag.py --only 9        # generation only, if artefacts exist
-```
-""")
         else:
             pool["match"] = np.nan
+
+        # The limitation is only worth stating when the search did badly.
+        # Leading every result with it — including an exact match — buries
+        # the thing the reader came for.
+        if q.strip() and not known:
+            st.info(
+                f"Nothing in \u201c{q}\u201d is a term this corpus uses. FiQA is "
+                "personal-finance questions: taxes, retirement accounts, "
+                "ETFs, mortgages, brokerage mechanics. The list below is "
+                "ranked but the ranking is meaningless here."
+            )
+        elif q.strip() and top is not None and top < 0.20:
+            st.warning(
+                f"**No close match.** The nearest evaluated question shares "
+                f"only {top:.0%} of the distinctive vocabulary in "
+                f"\u201c{q}\u201d"
+                + (f"; {', '.join(unknown[:5])} "
+                   f"{'does' if len(unknown) == 1 else 'do'} not appear in "
+                   "this corpus at all" if unknown else "")
+                + ". Showing the nearest the evaluated set gets — the trace "
+                  "below is that question's, not yours."
+            )
+            with st.expander("Why your question cannot be answered here", False):
+                st.markdown(f"""
+Answering \u201c{q}\u201d would mean embedding it, searching 78,423 passages,
+reranking the top 50 and generating from a 1.5B model with a LoRA adapter —
+roughly 4 GB of weights.
+
+The deeper reason is not the weights. **A conformal bound is a statement
+about a calibrated population, not about one prediction.** The certificate
+says that among the answers the rule chooses to give, at most α are wrong, on
+data drawn like the calibration set. It says nothing about an individual
+answer, and nothing at all about a question from a different distribution.
+
+An answer could be produced but not certified, and showing it beside
+certified numbers would misrepresent what the guarantee covers. To answer
+arbitrary questions, run the pipeline: `python run_rag.py`.
+""")
 
         if not pool.empty:
             labels = {}
             for r in pool.head(60).itertuples():
                 m = getattr(r, "match", float("nan"))
                 tag = "" if (isinstance(m, float) and np.isnan(m)) else f"[{m:.2f}] "
-                labels[f"{tag}{r.query_id} · {str(r.query)[:84]}"] = r.query_id
+                labels[f"{tag}{r.query_id} \u00b7 {str(r.query)[:84]}"] = r.query_id
             pick = st.selectbox("Evaluated query", list(labels),
                                 label_visibility="collapsed")
             qid = str(labels[pick])
@@ -524,67 +503,163 @@ python run_rag.py --only 9        # generation only, if artefacts exist
             rec = FAIL[FAIL.query_id.astype(str) == qid].iloc[0]
             oc = OUT[OUT.query_id.astype(str) == qid]
             oc = oc.iloc[0] if len(oc) else None
+            sub = (RUNS[(RUNS.query_id.astype(str) == qid) &
+                        (RUNS.system == "hybrid_rerank")].sort_values("rank")
+                   if not RUNS.empty else pd.DataFrame())
 
-            st.markdown(f"**{rec['query']}**")
-            m1, m2, m3, m4 = st.columns(4)
-            m1.metric("Retrieval score",
-                      nm(oc.retrieval_score, 3) if oc is not None else "—")
-            m2.metric("Groundedness", nm(rec.get("groundedness"), 3))
-            m3.metric("Refusal margin",
-                      nm(oc.refusal_margin, 3) if oc is not None else "—",
-                      help="positive = the model prefers to refuse")
-            m4.metric("Outcome", str(rec["category"]))
+            st.divider()
+            if q.strip() and top is not None and 0.20 <= top < 0.999:
+                st.caption(f"Closest evaluated question — {top:.0%} vocabulary "
+                           f"overlap with what you typed.")
+            st.markdown(f"### {rec['query']}")
 
+            # ---- the verdict, first ------------------------------------
+            verdict = None
             if live and oc is not None:
-                st.markdown("### What each certified rule decides for this query")
-                dec = []
+                rows, best_rule = [], None
                 for name, r in live["rules"].items():
                     if not r["feasible"]:
-                        dec.append({"rule": name, "decision": "— (rule not certifiable)",
-                                    "margin to threshold": None})
+                        rows.append({"rule": name, "decision": "rule not certifiable",
+                                     "binding score": None, "threshold": None,
+                                     "slack": None})
                         continue
-                    vals, slack = [], []
+                    detail = []
                     for dim, thr in zip(r["dims"], r["thresholds"]):
                         v = (-float(oc.refusal_margin) if dim == "-refusal_margin"
                              else float(getattr(oc, dim)))
-                        vals.append(v)
-                        slack.append(v - float(thr))
-                    answers = all(s >= 0 for s in slack)
-                    dec.append({"rule": name,
-                                "decision": "answer" if answers else "abstain",
-                                "margin to threshold": round(min(slack), 4)})
-                dd = pd.DataFrame(dec)
-                st.dataframe(dd, hide_index=True, use_container_width=True)
-                st.caption(
-                    "*Margin to threshold* is how far the binding score sits "
-                    "above the certified cut; negative means the rule "
-                    "abstains. Move α in the sidebar and watch it change."
-                )
+                        detail.append((dim, v, float(thr), v - float(thr)))
+                    bind = min(detail, key=lambda d: d[3])     # the binding one
+                    answers = all(d[3] >= 0 for d in detail)
+                    rows.append({"rule": name,
+                                 "decision": "ANSWER" if answers else "abstain",
+                                 "binding score": f"{bind[0]} = {bind[1]:.3f}",
+                                 "threshold": round(bind[2], 3),
+                                 "slack": round(bind[3], 3)})
+                    if best_rule is None and r["coverage"] > 0:
+                        best_rule = (name, answers, bind)
+                feas = [r for r in live["rules"].values() if r["feasible"]]
+                if feas:
+                    top_rule = max(
+                        ((n, r) for n, r in live["rules"].items() if r["feasible"]),
+                        key=lambda kv: kv[1]["coverage"])
+                    nmr, r = top_rule
+                    det = []
+                    for dim, thr in zip(r["dims"], r["thresholds"]):
+                        v = (-float(oc.refusal_margin) if dim == "-refusal_margin"
+                             else float(getattr(oc, dim)))
+                        det.append((dim, v, float(thr), v - float(thr)))
+                    answers = all(d[3] >= 0 for d in det)
+                    bind = min(det, key=lambda d: d[3])
+                    verdict = (answers, nmr, bind)
 
-            st.markdown("### Answer produced")
-            st.code(str(rec.get("note") or "(none)"), language=None)
+            if verdict is not None:
+                answers, rule_name, (bdim, bval, bthr, bslack) = verdict
+                tone, word = ((TEAL, "ANSWERS") if answers else (AMBER, "ABSTAINS"))
+                st.markdown(
+                    f'<div style="border-left:4px solid {tone};background:'
+                    f'{"#F3F8F6" if answers else "#FDF6EC"};padding:.85rem 1rem;'
+                    f'margin:.4rem 0 1rem 0;">'
+                    f'<div style="font-size:1.05rem;font-weight:600;color:{tone};'
+                    f'letter-spacing:.02em;">THE CERTIFIED RULE {word}</div>'
+                    f'<div style="font-size:.9rem;color:{MUTED};margin-top:.3rem;">'
+                    f'at α = {alpha:.2f}, using <b>{rule_name}</b>. Binding '
+                    f'constraint: <code>{bdim}</code> = {bval:.3f} against a '
+                    f'threshold of {bthr:.3f} — '
+                    f'<b style="color:{tone}">{bslack:+.3f}</b>.'
+                    f'</div></div>', unsafe_allow_html=True)
 
-            if not RUNS.empty:
-                st.markdown("### Evidence retrieved")
-                sub = RUNS[(RUNS.query_id.astype(str) == qid) &
-                           (RUNS.system == "hybrid_rerank")].sort_values("rank").head(10)
-                if not sub.empty:
-                    st.dataframe(
-                        sub[["rank", "chunk_id", "score", "relevant"]],
-                        hide_index=True, use_container_width=True)
-                    hit = sub.relevant.any()
+                # The decision against the truth. This is the sentence worth
+                # reading: a rule that abstains on a correct answer is the
+                # guarantee costing coverage, and a rule that answers a wrong
+                # one is an error inside the alpha budget. Neither is a bug.
+                was_right = str(rec["category"]) == "correct"
+                reading = {
+                    (True, True): ("Answered, and it was right — a query "
+                                   "inside the certified region that the "
+                                   "system got correct.", TEAL),
+                    (True, False): ("Answered, and it was wrong. These exist "
+                                    f"by design: α = {alpha:.2f} bounds how "
+                                    "often they happen, it does not forbid "
+                                    "them.", CORAL),
+                    (False, True): ("Abstained on an answer that was "
+                                    "**correct**. This is the price of the "
+                                    "guarantee, in one query — coverage given "
+                                    "up to keep the bound.", AMBER),
+                    (False, False): ("Abstained, and the answer would have "
+                                     "been wrong. This is the rule doing "
+                                     "exactly what it is for.", TEAL),
+                }[(answers, was_right)]
+                st.markdown(
+                    f'<div style="font-size:.92rem;color:{reading[1]};'
+                    f'margin:-.6rem 0 1rem .2rem;">{reading[0]}</div>',
+                    unsafe_allow_html=True)
+
+            # ---- what the system actually produced ---------------------
+            ans = str(rec.get("note") or "")
+            refused = ans.strip().upper().startswith("INSUFFICIENT")
+            st.markdown("**Answer generated**" if not refused
+                        else "**The generator declined**")
+            st.markdown(
+                f'<div style="background:#F7F6F2;border:1px solid #E5E3DC;'
+                f'border-radius:4px;padding:.8rem 1rem;font-size:.95rem;'
+                f'line-height:1.55;">{ans or "(none)"}</div>',
+                unsafe_allow_html=True)
+
+            k1, k2, k3, k4 = st.columns(4)
+            k1.metric("Retrieval score",
+                      nm(oc.retrieval_score, 3) if oc is not None else "—",
+                      help="reranker top-1; the evidence-adequacy signal")
+            k2.metric("Groundedness", nm(rec.get("groundedness"), 3),
+                      help="NLI entailment of the answer by its cited passage")
+            k3.metric("Refusal margin",
+                      nm(oc.refusal_margin, 3) if oc is not None else "—",
+                      help="log P(refuse) − log P(answer); positive = prefers to refuse")
+            k4.metric("Actual outcome", str(rec["category"]).replace("_", " "))
+
+            # ---- every rule, for comparison ----------------------------
+            if live and oc is not None and rows:
+                with st.expander("How every certified rule decides this query", False):
+                    st.dataframe(pd.DataFrame(rows), hide_index=True,
+                                 use_container_width=True)
                     st.caption(
-                        ("A relevant passage **was** retrieved, so a wrong "
-                         "answer here is the generator's failure, not the "
-                         "retriever's."
-                         if hit else
-                         "**No** relevant passage was retrieved. Answering at "
-                         "all is the failure mode abstention exists to "
-                         "prevent.")
-                        + " Passage text is not shipped in the bundle; see "
-                          "`results/analysis.json → worked_examples` for "
-                          "fully expanded cases."
+                        "*Slack* is how far the binding score sits above its "
+                        "certified cut; negative means the rule abstains. "
+                        "Move α in the sidebar and watch these flip."
                     )
+
+            # ---- the evidence ------------------------------------------
+            if not sub.empty:
+                st.markdown("**Evidence retrieved** — top 10 of "
+                            f"{len(sub)} after reranking")
+                ev = sub.head(10)[["rank", "score", "relevant", "chunk_id"]].copy()
+                ev["relevant"] = ev["relevant"].map({True: "relevant",
+                                                     False: ""})
+                lo, hi = float(ev.score.min()), float(ev.score.max())
+                st.dataframe(
+                    ev, hide_index=True, use_container_width=True,
+                    column_config={
+                        "rank": st.column_config.NumberColumn("#", width="small"),
+                        "score": st.column_config.ProgressColumn(
+                            "reranker score", min_value=min(lo, 0.0),
+                            max_value=max(hi, 1e-9), format="%.2f"),
+                        "relevant": st.column_config.TextColumn(
+                            "judged", width="small"),
+                        "chunk_id": st.column_config.TextColumn("passage"),
+                    })
+                hit = bool(sub.relevant.any())
+                rank1 = int(sub[sub.relevant].iloc[0]["rank"]) if hit else None
+                st.caption(
+                    (f"A relevant passage **was** retrieved, first at rank "
+                     f"{rank1}. A wrong answer here is the generator's "
+                     "failure, not the retriever's."
+                     if hit else
+                     "**No** relevant passage was retrieved anywhere in the "
+                     "top 50. Answering at all is the failure mode abstention "
+                     "exists to prevent.")
+                    + " Passage text is not shipped with the bundle — it would "
+                      "add 50 MB — but `results/analysis.json → "
+                      "worked_examples` carries three fully expanded cases."
+                )
 
 
 # ------------------------------------------------------------------ 3

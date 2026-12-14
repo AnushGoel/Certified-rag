@@ -48,6 +48,20 @@ that appear nowhere in the corpus *against* the match. Two earlier versions
 both scored a sentence of function words as a near-perfect hit; the current
 one does not, and `tests/test_search.py` keeps it that way.
 
+**The decision on one query, against the truth.** The explorer leads with a
+verdict — the certified rule answers or abstains — and then says what that
+cost. Four readings, all reachable in the real data:
+
+| rule | outcome | reading |
+|---|---|---|
+| answers | correct | inside the certified region, and right |
+| answers | wrong | an error inside the α budget — bounded, not forbidden |
+| abstains | **correct** | the price of the guarantee, in one query |
+| abstains | wrong | the rule doing exactly what it is for |
+
+The third row is the one worth looking at. One evaluated query is correct and
+declined by a slack of 0.026.
+
 **The decision on one query.** The explorer shows, for any evaluated query,
 how far each score sits above or below its certified threshold. One query in
 the test set is *correct* and abstained on by a slack of 0.026 — the price of
