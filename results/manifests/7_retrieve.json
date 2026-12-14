@@ -1,0 +1,17 @@
+{
+  "stage": "7_retrieve",
+  "elapsed_sec": 129.2,
+  "metrics": {
+    "systems": 6,
+    "rows": 449400,
+    "test": 648,
+    "ood": 200,
+    "ablated": 150,
+    "perturbed": 500,
+    "best_ndcg10": 0.4298
+  },
+  "artifact_sha256": "",
+  "git_commit": "",
+  "config_hash": "",
+  "finished_at": "2026-12-07T03:59:49"
+}

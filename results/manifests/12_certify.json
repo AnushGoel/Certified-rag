@@ -1,0 +1,30 @@
+{
+  "stage": "12_certify",
+  "elapsed_sec": 28.2,
+  "metrics": {
+    "selective_1d_feasible": false,
+    "selective_1d_coverage": 0.0,
+    "best_2d_pair": "retrieval+groundedness",
+    "best_2d_coverage": 0.0,
+    "margin_separation": 0.1924,
+    "decoding_disagreement": 0.2238,
+    "ladder_significant": 3,
+    "ladder_compared": 4,
+    "robustness_kinds": 5,
+    "ablated_answered": 1.0,
+    "risk_control_coverage": 0.0957,
+    "retrieval_lower_bound": 0.837244,
+    "oracle_ceiling": 0.0,
+    "bottleneck": "generation",
+    "guards": [
+      "contradiction",
+      "injection",
+      "staleness"
+    ],
+    "skipped": 1
+  },
+  "artifact_sha256": "",
+  "git_commit": "",
+  "config_hash": "",
+  "finished_at": "2026-12-07T03:59:49"
+}

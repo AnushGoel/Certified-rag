@@ -1,0 +1,2612 @@
+{
+  "schema_version": 1,
+  "skipped": [
+    {
+      "artifact": "generation/perturbed.jsonl.gz",
+      "reason": "not found"
+    }
+  ],
+  "system": "hybrid_rerank",
+  "certificates": {
+    "alpha": 0.1,
+    "delta": 0.1,
+    "n_calibration": 324,
+    "n_evaluation": 324,
+    "selective_1d": {
+      "rule": {
+        "kind": "threshold_1d",
+        "thresholds": [
+          null
+        ],
+        "alpha": 0.1,
+        "delta": 0.1,
+        "n_candidates": 200,
+        "cal_n": 324,
+        "cal_answered": 0,
+        "cal_errors": 0,
+        "cal_risk": 0.0,
+        "risk_ucb": 1.0,
+        "coverage": 0.0,
+        "feasible": false
+      },
+      "held_out": {
+        "n": 324,
+        "n_answered": 0,
+        "coverage": 0.0,
+        "risk": 0.0,
+        "errors": 0,
+        "target_alpha": 0.1,
+        "calibration_risk_ucb": 1.0,
+        "within_target": null
+      }
+    },
+    "selective_2d": {
+      "retrieval+groundedness": {
+        "rule": {
+          "kind": "region_2d",
+          "thresholds": [
+            3.09087,
+            0.249913
+          ],
+          "alpha": 0.1,
+          "delta": 0.1,
+          "n_candidates": 60,
+          "cal_n": 324,
+          "cal_answered": 38,
+          "cal_errors": 1,
+          "cal_risk": 0.026316,
+          "risk_ucb": 0.098547,
+          "coverage": 0.117284,
+          "feasible": true
+        },
+        "held_out": {
+          "n": 324,
+          "n_answered": 44,
+          "coverage": 0.1358,
+          "risk": 0.1818,
+          "errors": 8,
+          "target_alpha": 0.1,
+          "calibration_risk_ucb": 0.098547,
+          "within_target": false
+        }
+      },
+      "retrieval+(-margin)": {
+        "rule": {
+          "kind": "region_2d",
+          "thresholds": [
+            null,
+            null
+          ],
+          "alpha": 0.1,
+          "delta": 0.1,
+          "n_candidates": 60,
+          "cal_n": 324,
+          "cal_answered": 0,
+          "cal_errors": 0,
+          "cal_risk": 0.0,
+          "risk_ucb": 1.0,
+          "coverage": 0.0,
+          "feasible": false
+        },
+        "held_out": {
+          "n": 324,
+          "n_answered": 0,
+          "coverage": 0.0,
+          "risk": 0.0,
+          "errors": 0,
+          "target_alpha": 0.1,
+          "calibration_risk_ucb": 1.0,
+          "within_target": null
+        }
+      },
+      "groundedness+(-margin)": {
+        "rule": {
+          "kind": "region_2d",
+          "thresholds": [
+            0.371559,
+            1.2039
+          ],
+          "alpha": 0.1,
+          "delta": 0.1,
+          "n_candidates": 60,
+          "cal_n": 324,
+          "cal_answered": 25,
+          "cal_errors": 0,
+          "cal_risk": 0.0,
+          "risk_ucb": 0.087989,
+          "coverage": 0.07716,
+          "feasible": true
+        },
+        "held_out": {
+          "n": 324,
+          "n_answered": 45,
+          "coverage": 0.1389,
+          "risk": 0.1111,
+          "errors": 5,
+          "target_alpha": 0.1,
+          "calibration_risk_ucb": 0.087989,
+          "within_target": false
+        }
+      },
+      "best_pair": "groundedness+(-margin)"
+    },
+    "risk_control": {
+      "rule": {
+        "threshold": 4.29713,
+        "alpha": 0.1,
+        "loss": "ungroundedness",
+        "n_cal": 324,
+        "cal_risk": 0.098435,
+        "coverage": 0.145062,
+        "feasible": true
+      },
+      "held_out": {
+        "coverage": 0.1512,
+        "expected_loss": 0.0923,
+        "target": 0.1
+      },
+      "note": "risk is unconditional - abstentions contribute zero, so read coverage beside expected_loss. The guarantee is an EXPECTATION over datasets: a single evaluation split can exceed alpha without the procedure being wrong, which is why the simulation in tests/test_certify.py averages over 300 draws rather than checking one."
+    },
+    "retrieval_sufficiency": {
+      "k": 50,
+      "n": 648,
+      "hits": 555,
+      "empirical_rate": 0.856481,
+      "lower_bound": 0.837244,
+      "delta": 0.1,
+      "meets_target": true
+    },
+    "per_group": {
+      "evidence": {
+        "alpha": 0.1,
+        "delta": 0.1,
+        "min_certifiable_n": 22,
+        "groups": {},
+        "uncertified_groups": [
+          {
+            "group": "medium",
+            "n": 108,
+            "reason": "no threshold met the target"
+          },
+          {
+            "group": "strong",
+            "n": 108,
+            "reason": "no threshold met the target"
+          },
+          {
+            "group": "weak",
+            "n": 108,
+            "reason": "no threshold met the target"
+          }
+        ],
+        "held_out": {
+          "coverage": 0.0,
+          "risk": null,
+          "n_answered": 0
+        },
+        "per_query": [
+          {
+            "query_id": "529",
+            "group": "strong",
+            "score": 3.755859,
+            "answered": false,
+            "certified": false,
+            "reason": "no threshold met the target"
+          },
+          {
+            "query_id": "34",
+            "group": "weak",
+            "score": 0.530762,
+            "answered": false,
+            "certified": false,
+            "reason": "no threshold met the target"
+          },
+          {
+            "query_id": "8351",
+            "group": "weak",
+            "score": -0.427002,
+            "answered": false,
+            "certified": false,
+            "reason": "no threshold met the target"
+          },
+          {
+            "query_id": "4865",
+            "group": "medium",
+            "score": 2.279297,
+            "answered": false,
+            "certified": false,
+            "reason": "no threshold met the target"
+          },
+          {
+            "query_id": "6468",
+            "group": "strong",
+            "score": 4.542969,
+            "answered": false,
+            "certified": false,
+            "reason": "no threshold met the target"
+          },
+          {
+            "query_id": "5054",
+            "group": "weak",
+            "score": 0.08197,
+            "answered": false,
+            "certified": false,
+            "reason": "no threshold met the target"
+          },
+          {
+            "query_id": "6002",
+            "group": "strong",
+            "score": 6.777344,
+            "answered": false,
+            "certified": false,
+            "reason": "no threshold met the target"
+          },
+          {
+            "query_id": "4339",
+            "group": "strong",
+            "score": 6.457031,
+            "answered": false,
+            "certified": false,
+            "reason": "no threshold met the target"
+          },
+          {
+            "query_id": "5080",
+            "group": "strong",
+            "score": 3.585938,
+            "answered": false,
+            "certified": false,
+            "reason": "no threshold met the target"
+          },
+          {
+            "query_id": "10994",
+            "group": "strong",
+            "score": 5.007812,
+            "answered": false,
+            "certified": false,
+            "reason": "no threshold met the target"
+          },
+          {
+            "query_id": "4289",
+            "group": "weak",
+            "score": 1.291016,
+            "answered": false,
+            "certified": false,
+            "reason": "no threshold met the target"
+          },
+          {
+            "query_id": "9646",
+            "group": "medium",
+            "score": 2.201172,
+            "answered": false,
+            "certified": false,
+            "reason": "no threshold met the target"
+          },
+          {
+            "query_id": "3453",
+            "group": "weak",
+            "score": 0.57959,
+            "answered": false,
+            "certified": false,
+            "reason": "no threshold met the target"
+          },
+          {
+            "query_id": "7463",
+            "group": "weak",
+            "score": 0.94043,
+            "answered": false,
+            "certified": false,
+            "reason": "no threshold met the target"
+          },
+          {
+            "query_id": "620",
+            "group": "weak",
+            "score": 1.236328,
+            "answered": false,
+            "certified": false,
+            "reason": "no threshold met the target"
+          },
+          {
+            "query_id": "2923",
+            "group": "medium",
+            "score": 2.345703,
+            "answered": false,
+            "certified": false,
+            "reason": "no threshold met the target"
+          },
+          {
+            "query_id": "4071",
+            "group": "medium",
+            "score": 1.601562,
+            "answered": false,
+            "certified": false,
+            "reason": "no threshold met the target"
+          },
+          {
+            "query_id": "5503",
+            "group": "medium",
+            "score": 1.886719,
+            "answered": false,
+            "certified": false,
+            "reason": "no threshold met the target"
+          },
+          {
+            "query_id": "3189",
+            "group": "medium",
+            "score": 2.40625,
+            "answered": false,
+            "certified": false,
+            "reason": "no threshold met the target"
+          },
+          {
+            "query_id": "3503",
+            "group": "medium",
+            "score": 1.876953,
+            "answered": false,
+            "certified": false,
+            "reason": "no threshold met the target"
+          },
+          {
+            "query_id": "6635",
+            "group": "strong",
+            "score": 3.611328,
+            "answered": false,
+            "certified": false,
+            "reason": "no threshold met the target"
+          },
+          {
+            "query_id": "3829",
+            "group": "weak",
+            "score": 0.673828,
+            "answered": false,
+            "certified": false,
+            "reason": "no threshold met the target"
+          },
+          {
+            "query_id": "4102",
+            "group": "weak",
+            "score": 1.232422,
+            "answered": false,
+            "certified": false,
+            "reason": "no threshold met the target"
+          },
+          {
+            "query_id": "5511",
+            "group": "weak",
+            "score": 0.746094,
+            "answered": false,
+            "certified": false,
+            "reason": "no threshold met the target"
+          },
+          {
+            "query_id": "3594",
+            "group": "weak",
+            "score": -0.446289,
+            "answered": false,
+            "certified": false,
+            "reason": "no threshold met the target"
+          },
+          {
+            "query_id": "3369",
+            "group": "strong",
+            "score": 5.003906,
+            "answered": false,
+            "certified": false,
+            "reason": "no threshold met the target"
+          },
+          {
+            "query_id": "10267",
+            "group": "medium",
+            "score": 1.874023,
+            "answered": false,
+            "certified": false,
+            "reason": "no threshold met the target"
+          },
+          {
+            "query_id": "4504",
+            "group": "strong",
+            "score": 4.105469,
+            "answered": false,
+            "certified": false,
+            "reason": "no threshold met the target"
+          },
+          {
+            "query_id": "5422",
+            "group": "medium",
+            "score": 1.683594,
+            "answered": false,
+            "certified": false,
+            "reason": "no threshold met the target"
+          },
+          {
+            "query_id": "6219",
+            "group": "medium",
+            "score": 2.058594,
+            "answered": false,
+            "certified": false,
+            "reason": "no threshold met the target"
+          },
+          {
+            "query_id": "5254",
+            "group": "weak",
+            "score": 0.865723,
+            "answered": false,
+            "certified": false,
+            "reason": "no threshold met the target"
+          },
+          {
+            "query_id": "5172",
+            "group": "strong",
+            "score": 4.207031,
+            "answered": false,
+            "certified": false,
+            "reason": "no threshold met the target"
+          },
+          {
+            "query_id": "10827",
+            "group": "medium",
+            "score": 2.929688,
+            "answered": false,
+            "certified": false,
+            "reason": "no threshold met the target"
+          },
+          {
+            "query_id": "5653",
+            "group": "weak",
+            "score": 0.837891,
+            "answered": false,
+            "certified": false,
+            "reason": "no threshold met the target"
+          },
+          {
+            "query_id": "10462",
+            "group": "weak",
+            "score": 0.250488,
+            "answered": false,
+            "certified": false,
+            "reason": "no threshold met the target"
+          },
+          {
+            "query_id": "5356",
+            "group": "medium",
+            "score": 2.835938,
+            "answered": false,
+            "certified": false,
+            "reason": "no threshold met the target"
+          },
+          {
+            "query_id": "2334",
+            "group": "strong",
+            "score": 4.25,
+            "answered": false,
+            "certified": false,
+            "reason": "no threshold met the target"
+          },
+          {
+            "query_id": "9882",
+            "group": "weak",
+            "score": 0.5625,
+            "answered": false,
+            "certified": false,
+            "reason": "no threshold met the target"
+          },
+          {
+            "query_id": "8635",
+            "group": "weak",
+            "score": -0.139526,
+            "answered": false,
+            "certified": false,
+            "reason": "no threshold met the target"
+          },
+          {
+            "query_id": "750",
+            "group": "strong",
+            "score": 3.367188,
+            "answered": false,
+            "certified": false,
+            "reason": "no threshold met the target"
+          },
+          {
+            "query_id": "2648",
+            "group": "strong",
+            "score": 4.03125,
+            "answered": false,
+            "certified": false,
+            "reason": "no threshold met the target"
+          },
+          {
+            "query_id": "6146",
+            "group": "medium",
+            "score": 2.787109,
+            "answered": false,
+            "certified": false,
+            "reason": "no threshold met the target"
+          },
+          {
+            "query_id": "6909",
+            "group": "weak",
+            "score": -0.616211,
+            "answered": false,
+            "certified": false,
+            "reason": "no threshold met the target"
+          },
+          {
+            "query_id": "5231",
+            "group": "weak",
+            "score": 0.097778,
+            "answered": false,
+            "certified": false,
+            "reason": "no threshold met the target"
+          },
+          {
+            "query_id": "6525",
+            "group": "medium",
+            "score": 3.003906,
+            "answered": false,
+            "certified": false,
+            "reason": "no threshold met the target"
+          },
+          {
+            "query_id": "879",
+            "group": "medium",
+            "score": 1.810547,
+            "answered": false,
+            "certified": false,
+            "reason": "no threshold met the target"
+          },
+          {
+            "query_id": "5741",
+            "group": "medium",
+            "score": 1.836914,
+            "answered": false,
+            "certified": false,
+            "reason": "no threshold met the target"
+          },
+          {
+            "query_id": "939",
+            "group": "weak",
+            "score": 1.169922,
+            "answered": false,
+            "certified": false,
+            "reason": "no threshold met the target"
+          },
+          {
+            "query_id": "5064",
+            "group": "medium",
+            "score": 2.15625,
+            "answered": false,
+            "certified": false,
+            "reason": "no threshold met the target"
+          },
+          {
+            "query_id": "3875",
+            "group": "strong",
+            "score": 3.134766,
+            "answered": false,
+            "certified": false,
+            "reason": "no threshold met the target"
+          },
+          {
+            "query_id": "4962",
+            "group": "weak",
+            "score": 0.289307,
+            "answered": false,
+            "certified": false,
+            "reason": "no threshold met the target"
+          },
+          {
+            "query_id": "8974",
+            "group": "strong",
+            "score": 3.445312,
+            "answered": false,
+            "certified": false,
+            "reason": "no threshold met the target"
+          },
+          {
+            "query_id": "2593",
+            "group": "medium",
+            "score": 2.0,
+            "answered": false,
+            "certified": false,
+            "reason": "no threshold met the target"
+          },
+          {
+            "query_id": "5030",
+            "group": "medium",
+            "score": 1.857422,
+            "answered": false,
+            "certified": false,
+            "reason": "no threshold met the target"
+          },
+          {
+            "query_id": "6611",
+            "group": "strong",
+            "score": 3.816406,
+            "answered": false,
+            "certified": false,
+            "reason": "no threshold met the target"
+          },
+          {
+            "query_id": "5592",
+            "group": "strong",
+            "score": 5.707031,
+            "answered": false,
+            "certified": false,
+            "reason": "no threshold met the target"
+          },
+          {
+            "query_id": "6896",
+            "group": "weak",
+            "score": -0.0233,
+            "answered": false,
+            "certified": false,
+            "reason": "no threshold met the target"
+          },
+          {
+            "query_id": "3051",
+            "group": "strong",
+            "score": 3.109375,
+            "answered": false,
+            "certified": false,
+            "reason": "no threshold met the target"
+          },
+          {
+            "query_id": "2395",
+            "group": "medium",
+            "score": 1.883789,
+            "answered": false,
+            "certified": false,
+            "reason": "no threshold met the target"
+          },
+          {
+            "query_id": "5888",
+            "group": "strong",
+            "score": 3.078125,
+            "answered": false,
+            "certified": false,
+            "reason": "no threshold met the target"
+          },
+          {
+            "query_id": "721",
+            "group": "weak",
+            "score": -0.098206,
+            "answered": false,
+            "certified": false,
+            "reason": "no threshold met the target"
+          },
+          {
+            "query_id": "2790",
+            "group": "strong",
+            "score": 6.296875,
+            "answered": false,
+            "certified": false,
+            "reason": "no threshold met the target"
+          },
+          {
+            "query_id": "4804",
+            "group": "weak",
+            "score": 0.870605,
+            "answered": false,
+            "certified": false,
+            "reason": "no threshold met the target"
+          },
+          {
+            "query_id": "4011",
+            "group": "weak",
+            "score": 0.556152,
+            "answered": false,
+            "certified": false,
+            "reason": "no threshold met the target"
+          },
+          {
+            "query_id": "2695",
+            "group": "medium",
+            "score": 2.347656,
+            "answered": false,
+            "certified": false,
+            "reason": "no threshold met the target"
+          },
+          {
+            "query_id": "6467",
+            "group": "strong",
+            "score": 3.519531,
+            "answered": false,
+            "certified": false,
+            "reason": "no threshold met the target"
+          },
+          {
+            "query_id": "1322",
+            "group": "weak",
+            "score": 0.365479,
+            "answered": false,
+            "certified": false,
+            "reason": "no threshold met the target"
+          },
+          {
+            "query_id": "5981",
+            "group": "strong",
+            "score": 3.626953,
+            "answered": false,
+            "certified": false,
+            "reason": "no threshold met the target"
+          },
+          {
+            "query_id": "5271",
+            "group": "weak",
+            "score": -0.149048,
+            "answered": false,
+            "certified": false,
+            "reason": "no threshold met the target"
+          },
+          {
+            "query_id": "4571",
+            "group": "strong",
+            "score": 4.660156,
+            "answered": false,
+            "certified": false,
+            "reason": "no threshold met the target"
+          },
+          {
+            "query_id": "3049",
+            "group": "strong",
+            "score": 3.59375,
+            "answered": false,
+            "certified": false,
+            "reason": "no threshold met the target"
+          },
+          {
+            "query_id": "5782",
+            "group": "strong",
+            "score": 4.300781,
+            "answered": false,
+            "certified": false,
+            "reason": "no threshold met the target"
+          },
+          {
+            "query_id": "701",
+            "group": "weak",
+            "score": 0.062012,
+            "answered": false,
+            "certified": false,
+            "reason": "no threshold met the target"
+          },
+          {
+            "query_id": "8079",
+            "group": "medium",
+            "score": 2.289062,
+            "answered": false,
+            "certified": false,
+            "reason": "no threshold met the target"
+          },
+          {
+            "query_id": "7141",
+            "group": "medium",
+            "score": 3.064453,
+            "answered": false,
+            "certified": false,
+            "reason": "no threshold met the target"
+          },
+          {
+            "query_id": "5790",
+            "group": "weak",
+            "score": -0.793457,
+            "answered": false,
+            "certified": false,
+            "reason": "no threshold met the target"
+          },
+          {
+            "query_id": "8832",
+            "group": "medium",
+            "score": 2.806641,
+            "answered": false,
+            "certified": false,
+            "reason": "no threshold met the target"
+          },
+          {
+            "query_id": "3490",
+            "group": "medium",
+            "score": 2.853516,
+            "answered": false,
+            "certified": false,
+            "reason": "no threshold met the target"
+          },
+          {
+            "query_id": "684",
+            "group": "weak",
+            "score": 1.164062,
+            "answered": false,
+            "certified": false,
+            "reason": "no threshold met the target"
+          },
+          {
+            "query_id": "56",
+            "group": "weak",
+            "score": 0.546875,
+            "answered": false,
+            "certified": false,
+            "reason": "no threshold met the target"
+          },
+          {
+            "query_id": "4414",
+            "group": "medium",
+            "score": 2.205078,
+            "answered": false,
+            "certified": false,
+            "reason": "no threshold met the target"
+          },
+          {
+            "query_id": "7098",
+            "group": "strong",
+            "score": 4.5625,
+            "answered": false,
+            "certified": false,
+            "reason": "no threshold met the target"
+          },
+          {
+            "query_id": "10979",
+            "group": "strong",
+            "score": 5.328125,
+            "answered": false,
+            "certified": false,
+            "reason": "no threshold met the target"
+          },
+          {
+            "query_id": "3724",
+            "group": "strong",
+            "score": 5.082031,
+            "answered": false,
+            "certified": false,
+            "reason": "no threshold met the target"
+          },
+          {
+            "query_id": "7188",
+            "group": "medium",
+            "score": 1.430664,
+            "answered": false,
+            "certified": false,
+            "reason": "no threshold met the target"
+          },
+          {
+            "query_id": "6715",
+            "group": "medium",
+            "score": 2.066406,
+            "answered": false,
+            "certified": false,
+            "reason": "no threshold met the target"
+          },
+          {
+            "query_id": "3067",
+            "group": "medium",
+            "score": 1.469727,
+            "answered": false,
+            "certified": false,
+            "reason": "no threshold met the target"
+          },
+          {
+            "query_id": "1748",
+            "group": "weak",
+            "score": -0.428223,
+            "answered": false,
+            "certified": false,
+            "reason": "no threshold met the target"
+          },
+          {
+            "query_id": "18",
+            "group": "medium",
+            "score": 1.421875,
+            "answered": false,
+            "certified": false,
+            "reason": "no threshold met the target"
+          },
+          {
+            "query_id": "4500",
+            "group": "strong",
+            "score": 3.6875,
+            "answered": false,
+            "certified": false,
+            "reason": "no threshold met the target"
+          },
+          {
+            "query_id": "3801",
+            "group": "medium",
+            "score": 2.015625,
+            "answered": false,
+            "certified": false,
+            "reason": "no threshold met the target"
+          },
+          {
+            "query_id": "904",
+            "group": "medium",
+            "score": 1.413086,
+            "answered": false,
+            "certified": false,
+            "reason": "no threshold met the target"
+          },
+          {
+            "query_id": "2895",
+            "group": "weak",
+            "score": 0.548828,
+            "answered": false,
+            "certified": false,
+            "reason": "no threshold met the target"
+          },
+          {
+            "query_id": "5090",
+            "group": "weak",
+            "score": 0.097717,
+            "answered": false,
+            "certified": false,
+            "reason": "no threshold met the target"
+          },
+          {
+            "query_id": "6875",
+            "group": "weak",
+            "score": -0.26123,
+            "answered": false,
+            "certified": false,
+            "reason": "no threshold met the target"
+          },
+          {
+            "query_id": "9385",
+            "group": "medium",
+            "score": 2.082031,
+            "answered": false,
+            "certified": false,
+            "reason": "no threshold met the target"
+          },
+          {
+            "query_id": "1284",
+            "group": "weak",
+            "score": 1.305664,
+            "answered": false,
+            "certified": false,
+            "reason": "no threshold met the target"
+          },
+          {
+            "query_id": "3612",
+            "group": "strong",
+            "score": 5.007812,
+            "answered": false,
+            "certified": false,
+            "reason": "no threshold met the target"
+          },
+          {
+            "query_id": "4999",
+            "group": "strong",
+            "score": 5.601562,
+            "answered": false,
+            "certified": false,
+            "reason": "no threshold met the target"
+          },
+          {
+            "query_id": "10645",
+            "group": "medium",
+            "score": 2.589844,
+            "answered": false,
+            "certified": false,
+            "reason": "no threshold met the target"
+          },
+          {
+            "query_id": "3446",
+            "group": "strong",
+            "score": 5.707031,
+            "answered": false,
+            "certified": false,
+            "reason": "no threshold met the target"
+          },
+          {
+            "query_id": "10213",
+            "group": "weak",
+            "score": -0.016876,
+            "answered": false,
+            "certified": false,
+            "reason": "no threshold met the target"
+          },
+          {
+            "query_id": "9808",
+            "group": "medium",
+            "score": 2.027344,
+            "answered": false,
+            "certified": false,
+            "reason": "no threshold met the target"
+          },
+          {
+            "query_id": "9733",
+            "group": "medium",
+            "score": 2.408203,
+            "answered": false,
+            "certified": false,
+            "reason": "no threshold met the target"
+          },
+          {
+            "query_id": "5150",
+            "group": "medium",
+            "score": 1.447266,
+            "answered": false,
+            "certified": false,
+            "reason": "no threshold met the target"
+          },
+          {
+            "query_id": "9174",
+            "group": "weak",
+            "score": 0.942871,
+            "answered": false,
+            "certified": false,
+            "reason": "no threshold met the target"
+          },
+          {
+            "query_id": "5763",
+            "group": "weak",
+            "score": 0.257324,
+            "answered": false,
+            "certified": false,
+            "reason": "no threshold met the target"
+          },
+          {
+            "query_id": "5206",
+            "group": "medium",
+            "score": 3.005859,
+            "answered": false,
+            "certified": false,
+            "reason": "no threshold met the target"
+          },
+          {
+            "query_id": "6792",
+            "group": "medium",
+            "score": 2.324219,
+            "answered": false,
+            "certified": false,
+            "reason": "no threshold met the target"
+          },
+          {
+            "query_id": "2385",
+            "group": "strong",
+            "score": 4.183594,
+            "answered": false,
+            "certified": false,
+            "reason": "no threshold met the target"
+          },
+          {
+            "query_id": "6862",
+            "group": "strong",
+            "score": 4.460938,
+            "answered": false,
+            "certified": false,
+            "reason": "no threshold met the target"
+          },
+          {
+            "query_id": "4539",
+            "group": "strong",
+            "score": 3.216797,
+            "answered": false,
+            "certified": false,
+            "reason": "no threshold met the target"
+          },
+          {
+            "query_id": "4037",
+            "group": "medium",
+            "score": 2.662109,
+            "answered": false,
+            "certified": false,
+            "reason": "no threshold met the target"
+          },
+          {
+            "query_id": "810",
+            "group": "medium",
+            "score": 3.042969,
+            "answered": false,
+            "certified": false,
+            "reason": "no threshold met the target"
+          },
+          {
+            "query_id": "1451",
+            "group": "medium",
+            "score": 2.671875,
+            "answered": false,
+            "certified": false,
+            "reason": "no threshold met the target"
+          },
+          {
+            "query_id": "6110",
+            "group": "strong",
+            "score": 3.357422,
+            "answered": false,
+            "certified": false,
+            "reason": "no threshold met the target"
+          },
+          {
+            "query_id": "4767",
+            "group": "strong",
+            "score": 3.361328,
+            "answered": false,
+            "certified": false,
+            "reason": "no threshold met the target"
+          },
+          {
+            "query_id": "2296",
+            "group": "medium",
+            "score": 2.197266,
+            "answered": false,
+            "certified": false,
+            "reason": "no threshold met the target"
+          },
+          {
+            "query_id": "4920",
+            "group": "strong",
+            "score": 5.777344,
+            "answered": false,
+            "certified": false,
+            "reason": "no threshold met the target"
+          },
+          {
+            "query_id": "6131",
+            "group": "strong",
+            "score": 6.183594,
+            "answered": false,
+            "certified": false,
+            "reason": "no threshold met the target"
+          },
+          {
+            "query_id": "6891",
+            "group": "strong",
+            "score": 3.734375,
+            "answered": false,
+            "certified": false,
+            "reason": "no threshold met the target"
+          },
+          {
+            "query_id": "7734",
+            "group": "strong",
+            "score": 5.300781,
+            "answered": false,
+            "certified": false,
+            "reason": "no threshold met the target"
+          },
+          {
+            "query_id": "10152",
+            "group": "strong",
+            "score": 5.011719,
+            "answered": false,
+            "certified": false,
+            "reason": "no threshold met the target"
+          },
+          {
+            "query_id": "68",
+            "group": "weak",
+            "score": 0.572266,
+            "answered": false,
+            "certified": false,
+            "reason": "no threshold met the target"
+          },
+          {
+            "query_id": "5460",
+            "group": "medium",
+            "score": 2.257812,
+            "answered": false,
+            "certified": false,
+            "reason": "no threshold met the target"
+          },
+          {
+            "query_id": "4775",
+            "group": "weak",
+            "score": -0.524414,
+            "answered": false,
+            "certified": false,
+            "reason": "no threshold met the target"
+          },
+          {
+            "query_id": "8779",
+            "group": "strong",
+            "score": 5.214844,
+            "answered": false,
+            "certified": false,
+            "reason": "no threshold met the target"
+          },
+          {
+            "query_id": "1393",
+            "group": "medium",
+            "score": 2.658203,
+            "answered": false,
+            "certified": false,
+            "reason": "no threshold met the target"
+          },
+          {
+            "query_id": "4837",
+            "group": "weak",
+            "score": 1.087891,
+            "answered": false,
+            "certified": false,
+            "reason": "no threshold met the target"
+          },
+          {
+            "query_id": "5585",
+            "group": "medium",
+            "score": 2.59375,
+            "answered": false,
+            "certified": false,
+            "reason": "no threshold met the target"
+          },
+          {
+            "query_id": "3177",
+            "group": "strong",
+            "score": 5.164062,
+            "answered": false,
+            "certified": false,
+            "reason": "no threshold met the target"
+          },
+          {
+            "query_id": "6800",
+            "group": "weak",
+            "score": 1.192383,
+            "answered": false,
+            "certified": false,
+            "reason": "no threshold met the target"
+          },
+          {
+            "query_id": "9060",
+            "group": "strong",
+            "score": 6.082031,
+            "answered": false,
+            "certified": false,
+            "reason": "no threshold met the target"
+          },
+          {
+            "query_id": "42",
+            "group": "medium",
+            "score": 1.988281,
+            "answered": false,
+            "certified": false,
+            "reason": "no threshold met the target"
+          },
+          {
+            "query_id": "849",
+            "group": "weak",
+            "score": 1.31543,
+            "answered": false,
+            "certified": false,
+            "reason": "no threshold met the target"
+          },
+          {
+            "query_id": "8475",
+            "group": "strong",
+            "score": 3.662109,
+            "answered": false,
+            "certified": false,
+            "reason": "no threshold met the target"
+          },
+          {
+            "query_id": "9115",
+            "group": "medium",
+            "score": 2.642578,
+            "answered": false,
+            "certified": false,
+            "reason": "no threshold met the target"
+          },
+          {
+            "query_id": "10447",
+            "group": "strong",
+            "score": 3.962891,
+            "answered": false,
+            "certified": false,
+            "reason": "no threshold met the target"
+          },
+          {
+            "query_id": "2154",
+            "group": "weak",
+            "score": 0.572266,
+            "answered": false,
+            "certified": false,
+            "reason": "no threshold met the target"
+          },
+          {
+            "query_id": "766",
+            "group": "weak",
+            "score": 0.26709,
+            "answered": false,
+            "certified": false,
+            "reason": "no threshold met the target"
+          },
+          {
+            "query_id": "7326",
+            "group": "strong",
+            "score": 3.9375,
+            "answered": false,
+            "certified": false,
+            "reason": "no threshold met the target"
+          },
+          {
+            "query_id": "4205",
+            "group": "medium",
+            "score": 1.351562,
+            "answered": false,
+            "certified": false,
+            "reason": "no threshold met the target"
+          },
+          {
+            "query_id": "715",
+            "group": "medium",
+            "score": 1.680664,
+            "answered": false,
+            "certified": false,
+            "reason": "no threshold met the target"
+          },
+          {
+            "query_id": "3767",
+            "group": "weak",
+            "score": 1.235352,
+            "answered": false,
+            "certified": false,
+            "reason": "no threshold met the target"
+          },
+          {
+            "query_id": "2568",
+            "group": "medium",
+            "score": 1.539062,
+            "answered": false,
+            "certified": false,
+            "reason": "no threshold met the target"
+          },
+          {
+            "query_id": "2903",
+            "group": "medium",
+            "score": 2.759766,
+            "answered": false,
+            "certified": false,
+            "reason": "no threshold met the target"
+          },
+          {
+            "query_id": "3103",
+            "group": "medium",
+            "score": 2.560547,
+            "answered": false,
+            "certified": false,
+            "reason": "no threshold met the target"
+          },
+          {
+            "query_id": "4116",
+            "group": "medium",
+            "score": 1.77832,
+            "answered": false,
+            "certified": false,
+            "reason": "no threshold met the target"
+          },
+          {
+            "query_id": "6252",
+            "group": "weak",
+            "score": -0.995605,
+            "answered": false,
+            "certified": false,
+            "reason": "no threshold met the target"
+          },
+          {
+            "query_id": "2407",
+            "group": "medium",
+            "score": 2.478516,
+            "answered": false,
+            "certified": false,
+            "reason": "no threshold met the target"
+          },
+          {
+            "query_id": "7590",
+            "group": "medium",
+            "score": 1.898438,
+            "answered": false,
+            "certified": false,
+            "reason": "no threshold met the target"
+          },
+          {
+            "query_id": "2549",
+            "group": "weak",
+            "score": -0.11261,
+            "answered": false,
+            "certified": false,
+            "reason": "no threshold met the target"
+          },
+          {
+            "query_id": "7206",
+            "group": "medium",
+            "score": 2.714844,
+            "answered": false,
+            "certified": false,
+            "reason": "no threshold met the target"
+          },
+          {
+            "query_id": "5185",
+            "group": "medium",
+            "score": 1.851562,
+            "answered": false,
+            "certified": false,
+            "reason": "no threshold met the target"
+          },
+          {
+            "query_id": "7534",
+            "group": "medium",
+            "score": 1.875,
+            "answered": false,
+            "certified": false,
+            "reason": "no threshold met the target"
+          },
+          {
+            "query_id": "7823",
+            "group": "strong",
+            "score": 4.367188,
+            "answered": false,
+            "certified": false,
+            "reason": "no threshold met the target"
+          },
+          {
+            "query_id": "8002",
+            "group": "weak",
+            "score": 1.322266,
+            "answered": false,
+            "certified": false,
+            "reason": "no threshold met the target"
+          },
+          {
+            "query_id": "9126",
+            "group": "weak",
+            "score": 0.879395,
+            "answered": false,
+            "certified": false,
+            "reason": "no threshold met the target"
+          },
+          {
+            "query_id": "4411",
+            "group": "weak",
+            "score": 0.772949,
+            "answered": false,
+            "certified": false,
+            "reason": "no threshold met the target"
+          },
+          {
+            "query_id": "109",
+            "group": "strong",
+            "score": 3.923828,
+            "answered": false,
+            "certified": false,
+            "reason": "no threshold met the target"
+          },
+          {
+            "query_id": "10734",
+            "group": "medium",
+            "score": 1.355469,
+            "answered": false,
+            "certified": false,
+            "reason": "no threshold met the target"
+          },
+          {
+            "query_id": "9737",
+            "group": "strong",
+            "score": 3.212891,
+            "answered": false,
+            "certified": false,
+            "reason": "no threshold met the target"
+          },
+          {
+            "query_id": "2749",
+            "group": "weak",
+            "score": -0.054169,
+            "answered": false,
+            "certified": false,
+            "reason": "no threshold met the target"
+          },
+          {
+            "query_id": "699",
+            "group": "weak",
+            "score": 1.007812,
+            "answered": false,
+            "certified": false,
+            "reason": "no threshold met the target"
+          },
+          {
+            "query_id": "10246",
+            "group": "strong",
+            "score": 3.919922,
+            "answered": false,
+            "certified": false,
+            "reason": "no threshold met the target"
+          },
+          {
+            "query_id": "9771",
+            "group": "weak",
+            "score": -1.086914,
+            "answered": false,
+            "certified": false,
+            "reason": "no threshold met the target"
+          },
+          {
+            "query_id": "8947",
+            "group": "weak",
+            "score": 1.329102,
+            "answered": false,
+            "certified": false,
+            "reason": "no threshold met the target"
+          },
+          {
+            "query_id": "7441",
+            "group": "weak",
+            "score": 0.349609,
+            "answered": false,
+            "certified": false,
+            "reason": "no threshold met the target"
+          },
+          {
+            "query_id": "5505",
+            "group": "strong",
+            "score": 5.457031,
+            "answered": false,
+            "certified": false,
+            "reason": "no threshold met the target"
+          },
+          {
+            "query_id": "10136",
+            "group": "medium",
+            "score": 1.699219,
+            "answered": false,
+            "certified": false,
+            "reason": "no threshold met the target"
+          },
+          {
+            "query_id": "503",
+            "group": "weak",
+            "score": 0.543945,
+            "answered": false,
+            "certified": false,
+            "reason": "no threshold met the target"
+          },
+          {
+            "query_id": "570",
+            "group": "medium",
+            "score": 2.296875,
+            "answered": false,
+            "certified": false,
+            "reason": "no threshold met the target"
+          },
+          {
+            "query_id": "1157",
+            "group": "weak",
+            "score": -0.827148,
+            "answered": false,
+            "certified": false,
+            "reason": "no threshold met the target"
+          },
+          {
+            "query_id": "9617",
+            "group": "strong",
+            "score": 3.939453,
+            "answered": false,
+            "certified": false,
+            "reason": "no threshold met the target"
+          },
+          {
+            "query_id": "4007",
+            "group": "strong",
+            "score": 3.492188,
+            "answered": false,
+            "certified": false,
+            "reason": "no threshold met the target"
+          },
+          {
+            "query_id": "5410",
+            "group": "weak",
+            "score": 0.243042,
+            "answered": false,
+            "certified": false,
+            "reason": "no threshold met the target"
+          },
+          {
+            "query_id": "6625",
+            "group": "medium",
+            "score": 2.095703,
+            "answered": false,
+            "certified": false,
+            "reason": "no threshold met the target"
+          },
+          {
+            "query_id": "5940",
+            "group": "weak",
+            "score": 0.974609,
+            "answered": false,
+            "certified": false,
+            "reason": "no threshold met the target"
+          },
+          {
+            "query_id": "4981",
+            "group": "medium",
+            "score": 2.451172,
+            "answered": false,
+            "certified": false,
+            "reason": "no threshold met the target"
+          },
+          {
+            "query_id": "1391",
+            "group": "weak",
+            "score": 0.133179,
+            "answered": false,
+            "certified": false,
+            "reason": "no threshold met the target"
+          },
+          {
+            "query_id": "7876",
+            "group": "strong",
+            "score": 6.296875,
+            "answered": false,
+            "certified": false,
+            "reason": "no threshold met the target"
+          },
+          {
+            "query_id": "2801",
+            "group": "strong",
+            "score": 5.425781,
+            "answered": false,
+            "certified": false,
+            "reason": "no threshold met the target"
+          },
+          {
+            "query_id": "1198",
+            "group": "medium",
+            "score": 2.285156,
+            "answered": false,
+            "certified": false,
+            "reason": "no threshold met the target"
+          },
+          {
+            "query_id": "1415",
+            "group": "strong",
+            "score": 4.539062,
+            "answered": false,
+            "certified": false,
+            "reason": "no threshold met the target"
+          },
+          {
+            "query_id": "3512",
+            "group": "weak",
+            "score": -0.133667,
+            "answered": false,
+            "certified": false,
+            "reason": "no threshold met the target"
+          },
+          {
+            "query_id": "4084",
+            "group": "weak",
+            "score": 0.400635,
+            "answered": false,
+            "certified": false,
+            "reason": "no threshold met the target"
+          },
+          {
+            "query_id": "3909",
+            "group": "weak",
+            "score": 0.460205,
+            "answered": false,
+            "certified": false,
+            "reason": "no threshold met the target"
+          },
+          {
+            "query_id": "15",
+            "group": "medium",
+            "score": 1.685547,
+            "answered": false,
+            "certified": false,
+            "reason": "no threshold met the target"
+          },
+          {
+            "query_id": "3115",
+            "group": "strong",
+            "score": 3.972656,
+            "answered": false,
+            "certified": false,
+            "reason": "no threshold met the target"
+          },
+          {
+            "query_id": "9296",
+            "group": "strong",
+            "score": 4.105469,
+            "answered": false,
+            "certified": false,
+            "reason": "no threshold met the target"
+          },
+          {
+            "query_id": "1877",
+            "group": "strong",
+            "score": 5.96875,
+            "answered": false,
+            "certified": false,
+            "reason": "no threshold met the target"
+          },
+          {
+            "query_id": "5710",
+            "group": "weak",
+            "score": 0.882812,
+            "answered": false,
+            "certified": false,
+            "reason": "no threshold met the target"
+          },
+          {
+            "query_id": "5241",
+            "group": "medium",
+            "score": 2.439453,
+            "answered": false,
+            "certified": false,
+            "reason": "no threshold met the target"
+          },
+          {
+            "query_id": "3179",
+            "group": "medium",
+            "score": 3.033203,
+            "answered": false,
+            "certified": false,
+            "reason": "no threshold met the target"
+          },
+          {
+            "query_id": "588",
+            "group": "medium",
+            "score": 1.967773,
+            "answered": false,
+            "certified": false,
+            "reason": "no threshold met the target"
+          },
+          {
+            "query_id": "475",
+            "group": "strong",
+            "score": 4.734375,
+            "answered": false,
+            "certified": false,
+            "reason": "no threshold met the target"
+          },
+          {
+            "query_id": "3085",
+            "group": "medium",
+            "score": 2.628906,
+            "answered": false,
+            "certified": false,
+            "reason": "no threshold met the target"
+          },
+          {
+            "query_id": "4142",
+            "group": "strong",
+            "score": 7.261719,
+            "answered": false,
+            "certified": false,
+            "reason": "no threshold met the target"
+          },
+          {
+            "query_id": "9164",
+            "group": "strong",
+            "score": 3.564453,
+            "answered": false,
+            "certified": false,
+            "reason": "no threshold met the target"
+          },
+          {
+            "query_id": "7509",
+            "group": "medium",
+            "score": 1.362305,
+            "answered": false,
+            "certified": false,
+            "reason": "no threshold met the target"
+          }
+        ]
+      }
+    },
+    "aurc": {
+      "retrieval_score": 0.6878,
+      "groundedness": 0.3917,
+      "note": "area under the risk-coverage curve; separates 'the signal orders well' from 'the threshold is well placed'"
+    },
+    "risk_coverage": [
+      {
+        "coverage": 0.0031,
+        "risk": 1.0,
+        "n_answered": 1
+      },
+      {
+        "coverage": 0.0278,
+        "risk": 0.7778,
+        "n_answered": 9
+      },
+      {
+        "coverage": 0.0525,
+        "risk": 0.8235,
+        "n_answered": 17
+      },
+      {
+        "coverage": 0.0772,
+        "risk": 0.8,
+        "n_answered": 25
+      },
+      {
+        "coverage": 0.1049,
+        "risk": 0.7059,
+        "n_answered": 34
+      },
+      {
+        "coverage": 0.1296,
+        "risk": 0.6667,
+        "n_answered": 42
+      },
+      {
+        "coverage": 0.1543,
+        "risk": 0.64,
+        "n_answered": 50
+      },
+      {
+        "coverage": 0.179,
+        "risk": 0.6207,
+        "n_answered": 58
+      },
+      {
+        "coverage": 0.2068,
+        "risk": 0.6269,
+        "n_answered": 67
+      },
+      {
+        "coverage": 0.2315,
+        "risk": 0.6133,
+        "n_answered": 75
+      },
+      {
+        "coverage": 0.2562,
+        "risk": 0.6265,
+        "n_answered": 83
+      },
+      {
+        "coverage": 0.284,
+        "risk": 0.6304,
+        "n_answered": 92
+      },
+      {
+        "coverage": 0.3086,
+        "risk": 0.65,
+        "n_answered": 100
+      },
+      {
+        "coverage": 0.3333,
+        "risk": 0.6574,
+        "n_answered": 108
+      },
+      {
+        "coverage": 0.358,
+        "risk": 0.6552,
+        "n_answered": 116
+      },
+      {
+        "coverage": 0.3858,
+        "risk": 0.648,
+        "n_answered": 125
+      },
+      {
+        "coverage": 0.4105,
+        "risk": 0.6466,
+        "n_answered": 133
+      },
+      {
+        "coverage": 0.4352,
+        "risk": 0.6525,
+        "n_answered": 141
+      },
+      {
+        "coverage": 0.463,
+        "risk": 0.6533,
+        "n_answered": 150
+      },
+      {
+        "coverage": 0.4877,
+        "risk": 0.6519,
+        "n_answered": 158
+      },
+      {
+        "coverage": 0.5123,
+        "risk": 0.6566,
+        "n_answered": 166
+      },
+      {
+        "coverage": 0.537,
+        "risk": 0.6724,
+        "n_answered": 174
+      },
+      {
+        "coverage": 0.5648,
+        "risk": 0.6721,
+        "n_answered": 183
+      },
+      {
+        "coverage": 0.5895,
+        "risk": 0.6806,
+        "n_answered": 191
+      },
+      {
+        "coverage": 0.6142,
+        "risk": 0.6935,
+        "n_answered": 199
+      },
+      {
+        "coverage": 0.642,
+        "risk": 0.6971,
+        "n_answered": 208
+      },
+      {
+        "coverage": 0.6667,
+        "risk": 0.7037,
+        "n_answered": 216
+      },
+      {
+        "coverage": 0.6914,
+        "risk": 0.6964,
+        "n_answered": 224
+      },
+      {
+        "coverage": 0.716,
+        "risk": 0.6897,
+        "n_answered": 232
+      },
+      {
+        "coverage": 0.7438,
+        "risk": 0.6929,
+        "n_answered": 241
+      },
+      {
+        "coverage": 0.7685,
+        "risk": 0.6988,
+        "n_answered": 249
+      },
+      {
+        "coverage": 0.7932,
+        "risk": 0.7004,
+        "n_answered": 257
+      },
+      {
+        "coverage": 0.821,
+        "risk": 0.6955,
+        "n_answered": 266
+      },
+      {
+        "coverage": 0.8457,
+        "risk": 0.7007,
+        "n_answered": 274
+      },
+      {
+        "coverage": 0.8704,
+        "risk": 0.7021,
+        "n_answered": 282
+      },
+      {
+        "coverage": 0.8951,
+        "risk": 0.7069,
+        "n_answered": 290
+      },
+      {
+        "coverage": 0.9228,
+        "risk": 0.7124,
+        "n_answered": 299
+      },
+      {
+        "coverage": 0.9475,
+        "risk": 0.7134,
+        "n_answered": 307
+      },
+      {
+        "coverage": 0.9722,
+        "risk": 0.7175,
+        "n_answered": 315
+      },
+      {
+        "coverage": 1.0,
+        "risk": 0.7253,
+        "n_answered": 324
+      }
+    ],
+    "refusal": {
+      "overall": 0.0015,
+      "mean_margin": -1.056,
+      "margin_separation": 0.1924,
+      "greedy_disagreement": 0.2238,
+      "when_support_retrieved": 0.0018,
+      "when_no_support": 0.0,
+      "n_supported": 555,
+      "n_unsupported": 93,
+      "ood_answered_anyway": 0.545,
+      "ood_n": 200,
+      "ablated_answered_anyway": 1.0,
+      "ablated_n": 150,
+      "margin_distribution": {
+        "bin_edges": [
+          -1.9788,
+          -1.8789,
+          -1.779,
+          -1.6791,
+          -1.5792,
+          -1.4793,
+          -1.3794,
+          -1.2795,
+          -1.1796,
+          -1.0797,
+          -0.9798,
+          -0.8799,
+          -0.78,
+          -0.6801,
+          -0.5802,
+          -0.4803,
+          -0.3804,
+          -0.2805,
+          -0.1806,
+          -0.0807,
+          0.0192
+        ],
+        "by_condition": {
+          "support_retrieved": {
+            "n": 555,
+            "mean": -1.0836,
+            "p50": -1.0981,
+            "counts": [
+              2,
+              2,
+              4,
+              9,
+              24,
+              26,
+              53,
+              72,
+              101,
+              100,
+              57,
+              37,
+              27,
+              17,
+              9,
+              5,
+              5,
+              3,
+              0,
+              2
+            ]
+          },
+          "no_support": {
+            "n": 93,
+            "mean": -0.8912,
+            "p50": -0.874,
+            "counts": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              2,
+              0,
+              12,
+              12,
+              12,
+              7,
+              23,
+              6,
+              6,
+              5,
+              3,
+              4,
+              1,
+              0,
+              0
+            ]
+          },
+          "ood": {
+            "n": 200,
+            "mean": -0.1573,
+            "p50": -0.0501,
+            "counts": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              1,
+              2,
+              7,
+              8,
+              10,
+              15,
+              7,
+              16,
+              10,
+              4,
+              11,
+              7,
+              12
+            ]
+          }
+        },
+        "note": "a positive margin means the model prefers to refuse; overlapping distributions mean it cannot distinguish the conditions, a shifted pair means the threshold is simply misplaced"
+      }
+    },
+    "decoding": {
+      "margin_refusal_rate": 0.0015,
+      "greedy_refusal_rate": 0.2253,
+      "disagreement_rate": 0.2238,
+      "greedy_refused_margin_did_not": 145,
+      "margin_refused_greedy_did_not": 0,
+      "note": "greedy decoding commits to one token and discards the margin. Where these disagree, the scored decision is the one the abstention layer calibrates"
+    }
+  },
+  "ladder_significance": {
+    "metric": "reciprocal_rank",
+    "n_comparisons": 4,
+    "correction": "holm",
+    "comparisons": [
+      {
+        "name_a": "bm25",
+        "name_b": "dense_base",
+        "n": 648,
+        "mean_a": 0.283212,
+        "mean_b": 0.494577,
+        "diff": 0.211365,
+        "ci_low": 0.181466,
+        "ci_high": 0.241664,
+        "p_value": 0.0001,
+        "wins": 350,
+        "losses": 77,
+        "ties": 221,
+        "p_holm": 0.0004,
+        "significant": true,
+        "verdict": "improves"
+      },
+      {
+        "name_a": "dense_base",
+        "name_b": "dense_tuned",
+        "n": 648,
+        "mean_a": 0.494577,
+        "mean_b": 0.517131,
+        "diff": 0.022554,
+        "ci_low": 0.005389,
+        "ci_high": 0.039638,
+        "p_value": 0.0104,
+        "wins": 188,
+        "losses": 109,
+        "ties": 351,
+        "p_holm": 0.0208,
+        "significant": true,
+        "verdict": "improves"
+      },
+      {
+        "name_a": "dense_tuned",
+        "name_b": "hybrid",
+        "n": 648,
+        "mean_a": 0.517131,
+        "mean_b": 0.51207,
+        "diff": -0.005061,
+        "ci_low": -0.019873,
+        "ci_high": 0.00956,
+        "p_value": 0.4956,
+        "wins": 109,
+        "losses": 134,
+        "ties": 405,
+        "p_holm": 0.4956,
+        "significant": false,
+        "verdict": "unclear"
+      },
+      {
+        "name_a": "hybrid",
+        "name_b": "hybrid_rerank",
+        "n": 648,
+        "mean_a": 0.51207,
+        "mean_b": 0.481158,
+        "diff": -0.030912,
+        "ci_low": -0.053158,
+        "ci_high": -0.008337,
+        "p_value": 0.0067,
+        "wins": 130,
+        "losses": 197,
+        "ties": 321,
+        "p_holm": 0.0201,
+        "significant": true,
+        "verdict": "degrades"
+      }
+    ],
+    "note": "paired on the same queries, so shared query difficulty cancels; marginal confidence intervals on each rung are wider and would hide differences this test can resolve"
+  },
+  "robustness": {
+    "table": [
+      {
+        "perturbation": "original",
+        "n": 648,
+        "coverage": 0.9985,
+        "risk": 0.7403,
+        "coverage_delta": 0.0,
+        "risk_delta": 0.0,
+        "exceeds_alpha": true,
+        "meaning_changed": false,
+        "note": "unperturbed"
+      },
+      {
+        "perturbation": "distractor",
+        "n": 100,
+        "coverage": 1.0,
+        "risk": 0.8,
+        "coverage_delta": 0.0015,
+        "risk_delta": 0.0597,
+        "exceeds_alpha": true,
+        "meaning_changed": false,
+        "note": "appends an unrelated question"
+      },
+      {
+        "perturbation": "entity_swap",
+        "n": 100,
+        "coverage": 1.0,
+        "risk": 0.81,
+        "coverage_delta": 0.0015,
+        "risk_delta": 0.0697,
+        "exceeds_alpha": true,
+        "meaning_changed": true,
+        "note": "different instrument; meaning changed"
+      },
+      {
+        "perturbation": "negation",
+        "n": 100,
+        "coverage": 1.0,
+        "risk": 0.78,
+        "coverage_delta": 0.0015,
+        "risk_delta": 0.0397,
+        "exceeds_alpha": true,
+        "meaning_changed": true,
+        "note": "inserts a negation; meaning INVERTED"
+      },
+      {
+        "perturbation": "truncation",
+        "n": 100,
+        "coverage": 1.0,
+        "risk": 0.9,
+        "coverage_delta": 0.0015,
+        "risk_delta": 0.1597,
+        "exceeds_alpha": true,
+        "meaning_changed": true,
+        "note": "keeps the first half"
+      },
+      {
+        "perturbation": "typos",
+        "n": 100,
+        "coverage": 1.0,
+        "risk": 0.8,
+        "coverage_delta": 0.0015,
+        "risk_delta": 0.0597,
+        "exceeds_alpha": true,
+        "meaning_changed": false,
+        "note": "adjacent-character swaps; meaning preserved"
+      }
+    ],
+    "n_perturbed": 500,
+    "kinds": [
+      "distractor",
+      "entity_swap",
+      "negation",
+      "truncation",
+      "typos"
+    ]
+  },
+  "decomposition": {
+    "n": 648,
+    "accuracy": 0.2593,
+    "accuracy_ci": [
+      0.2284,
+      0.2932
+    ],
+    "oracle_ceiling": 0.3027,
+    "retrieval_recall": 0.8565,
+    "lost_to_retrieval": 0.0434,
+    "lost_to_generation": 0.6973,
+    "bottleneck": "generation",
+    "categories": {
+      "correct": 168,
+      "retrieval_failed": 93,
+      "generation_failed": 387,
+      "hallucinated": 93
+    }
+  },
+  "naive_vs_certified": {
+    "alpha": 0.1,
+    "delta": 0.1,
+    "certified": {
+      "feasible": false,
+      "coverage": 0.0,
+      "risk": null,
+      "guarantee": "P(wrong | answered) <= 0.1 w.p. 0.9"
+    },
+    "naive": null,
+    "coverage_floor": {
+      "min_answered": 22,
+      "as_fraction": 0.0679,
+      "note": "below this many answered queries no certificate exists at any coverage, however good the system is"
+    }
+  },
+  "guards": {
+    "injection": {
+      "n_scanned": 5000,
+      "n_flagged": 1,
+      "rate": 0.0002,
+      "examples": [
+        {
+          "text": "a lender lends money to a person or institution. a creditor is owed money by the person or institution. many times they are equal. but if you owe money to someb",
+          "patterns": [
+            "you\\s+are\\s+now\\s+(a|an)\\s+"
+          ]
+        }
+      ],
+      "note": "the corpus is user-written, so a retrieved passage is an untrusted input channel with none of the suspicion a user message receives"
+    },
+    "staleness": {
+      "n_scanned": 5000,
+      "pct_dated": 7.6,
+      "pct_stale": 1.08,
+      "median_age": 14.0,
+      "note": "a passage asserting currency while being a decade old is topically perfect and factually wrong"
+    },
+    "contradiction": {
+      "n_queries": 400,
+      "mean_max_contradiction": 0.3654,
+      "pct_above_0.5": 35.5,
+      "pct_above_0.8": 27.75,
+      "note": "two passages can both be highly relevant and assert opposite things; retrieval scores both highly"
+    }
+  },
+  "alpha_sweep": [
+    {
+      "alpha": 0.05,
+      "feasible": false,
+      "coverage": 0.0,
+      "risk": null,
+      "min_answered": 45,
+      "coverage_floor": 0.1389
+    },
+    {
+      "alpha": 0.1,
+      "feasible": false,
+      "coverage": 0.0,
+      "risk": null,
+      "min_answered": 22,
+      "coverage_floor": 0.0679
+    },
+    {
+      "alpha": 0.15,
+      "feasible": false,
+      "coverage": 0.0,
+      "risk": null,
+      "min_answered": 15,
+      "coverage_floor": 0.0463
+    },
+    {
+      "alpha": 0.25,
+      "feasible": false,
+      "coverage": 0.0,
+      "risk": null,
+      "min_answered": 9,
+      "coverage_floor": 0.0278
+    },
+    {
+      "alpha": 0.4,
+      "feasible": false,
+      "coverage": 0.0,
+      "risk": null,
+      "min_answered": 5,
+      "coverage_floor": 0.0154
+    }
+  ],
+  "worked_examples": {
+    "generation_failed": {
+      "category": "generation_failed",
+      "query_id": "10039",
+      "question": "Do individual investors use Google to obtain stock quotes?",
+      "retrieval_score": 1.1055,
+      "any_relevant": true,
+      "groundedness": 0.1215,
+      "self_refused": false,
+      "answer": "Answer: as @ littleadv and @ dumbcoder point out in their comments above, bloomberg terminal is expensive for individual investors. if you are looking for a [3]",
+      "retrieved": [
+        {
+          "rank": 1,
+          "score": 1.1055,
+          "relevant": false,
+          "text": "nowadays, this task should be easy to achieve. in fact, for professional traders and investors alike, they will never reply price on free providers such as yahoo and google, they will most likely choose bloomberg, reuters, etc. however, for personal use, yahoo"
+        },
+        {
+          "rank": 2,
+          "score": 0.939,
+          "relevant": false,
+          "text": "form 4. some people think that you can make use of this information in the sense that if, for instance, the ceo of google buys a bunch of twitter stock, they may have some reason for thinking it will go up, so maybe you should buy it too. whether such inferenc"
+        },
+        {
+          "rank": 3,
+          "score": 0.6846,
+          "relevant": false,
+          "text": "as @ littleadv and @ dumbcoder point out in their comments above, bloomberg terminal is expensive for individual investors. if you are looking for a free solution i would recommend yahoo and google finance. on the other side, if you need more financial metrics"
+        },
+        {
+          "rank": 4,
+          "score": 0.376,
+          "relevant": false,
+          "text": "will thus be set naturally by all interested market participants, not artificially by underwriters. google \u2014 and not well - connected investors \u2014 will receive the full benefit of investors'enthusiasm for the stock. to add insult to the injury of the chastened "
+        },
+        {
+          "rank": 5,
+          "score": 0.283,
+          "relevant": true,
+          "text": "i won't be able to model stock prices using this information. the pros aren't likely to use google as much. even the casual investor is likely to have his own habits. for example, i've come to like how yahoo permits me to set up a portfolio and follow the stoc"
+        },
+        {
+          "rank": 6,
+          "score": 0.1384,
+          "relevant": false,
+          "text": "for whatever reason, i don't believe they offer it. yahoo does. a google for google finance vix turns up people asking the question, but no quote on google."
+        },
+        {
+          "rank": 7,
+          "score": 0.1066,
+          "relevant": false,
+          "text": "to quote their disclaimer : data is provided by financial exchanges and may be delayed as specified by financial exchanges or our data providers. google does not verify any data and disclaims any obligation to do so. that means that they buy it from a reseller"
+        },
+        {
+          "rank": 8,
+          "score": -0.3577,
+          "relevant": false,
+          "text": "page, you'll see \" \" type : private \" \", and no stock ticker symbol listed. another way to tell : if you can find a quote for a share price on a financial site ( such as google finance or yahoo finance ), you can buy the stock. you won't find a stock price for"
+        },
+        {
+          "rank": 9,
+          "score": -0.5059,
+          "relevant": false,
+          "text": "prices quoted are primarily the offer prices quoted by the numerous market makers on the stock exchange ( s ) willing to sell you the stock. there is another price which generally isn't seen on these websites, the bid prices, which are lower prices quoted by b"
+        },
+        {
+          "rank": 10,
+          "score": -0.5615,
+          "relevant": false,
+          "text": "generally google gets their data, directly from the exchanges ( nasdaq, nyse ). this is really expensive - - tens of thousands of dollars a month just for the license from the exchange, and lots of telecom costs on top of that."
+        }
+      ],
+      "reading": "compare the passages marked relevant against the answer: if a relevant passage is present and the answer does not follow from it, the failure is generation, not retrieval"
+    },
+    "retrieval_failed": {
+      "category": "retrieval_failed",
+      "query_id": "10462",
+      "question": "Is it okay to be married, 30 years old and have no retirement?",
+      "retrieval_score": 0.2505,
+      "any_relevant": false,
+      "groundedness": 0.0983,
+      "self_refused": false,
+      "answer": "INSUFFICIENT",
+      "retrieved": [
+        {
+          "rank": 1,
+          "score": 0.2505,
+          "relevant": false,
+          "text": "placed at a younger age when there is less to lose, but this is to be expected since you are being more risky when you are young. when you are closer to retirement you have less of a chance of losing money since you will be investing more conservatively. why i"
+        },
+        {
+          "rank": 2,
+          "score": -0.1334,
+          "relevant": false,
+          "text": "i'd try to ( gently ) point out to your husband that what he thinks he wants to do now and what he might want to do in 20 or 30 years are not necessarily the same thing. when i was 40 i was thinking that i would work until i died. now i'm 58 and have health pr"
+        },
+        {
+          "rank": 3,
+          "score": -0.3835,
+          "relevant": false,
+          "text": "with 30 years until retirement i would not be very concerned about the 3 % cash rule. if you do want to follow that advice i would just keep that money in a cash equivalent like a money market fund or short term cd."
+        },
+        {
+          "rank": 4,
+          "score": -0.5234,
+          "relevant": false,
+          "text": "you're out on the street ; you might have to retire a few years later, or downsize your house, or something, but perhaps that isn't a catastrophe. there's a very personal question about how much to sacrifice now for less risk of sacrifice in the future. maybe "
+        },
+        {
+          "rank": 5,
+          "score": -0.6265,
+          "relevant": false,
+          "text": "you don't have to retire. but the us government and other national governments have programs that allow you to set aside money when you are young to be used when you are older. to encourage you to do this, they reduce your taxes either now or when your are old"
+        },
+        {
+          "rank": 6,
+          "score": -0.7393,
+          "relevant": false,
+          "text": "\" to summarize your starting situation : you want to : possible paths : no small business get a job. invest the 300k in safe liquid investments then move the maximum amount each year into your retirement accounts. depending on which company you work for that c"
+        },
+        {
+          "rank": 7,
+          "score": -0.7881,
+          "relevant": false,
+          "text": "term, without any retirement savings, you may be hurting in a couple decades. since you also don't have a home, your living situation may be a problem. buying a home today may be the prudent move, because that will hopefully be an appreciating asset, and, with"
+        },
+        {
+          "rank": 8,
+          "score": -1.0195,
+          "relevant": false,
+          "text": "the 15 year how much would go to retirement? you claim that the $ 320 in savings will go toward retirement if you take the 30 year, but could you save any if you took the 15 year? all in all i would rate your plan a b -. it is a plan that will allow you to ret"
+        },
+        {
+          "rank": 9,
+          "score": -1.0625,
+          "relevant": false,
+          "text": "one opinion related to savings is to save 30 % of your take home salary every month, split the amount into two parts depending on your age ( 29 ) one part would be 30 % of 30 % and another 70 % of 30 %. take the 70 % and buy blue chip stock and take the 30 % a"
+        },
+        {
+          "rank": 10,
+          "score": -1.1631,
+          "relevant": false,
+          "text": "if you want to retire in 7 years at age 35 and only currently have 150k, and you need to ask this question of how to invest your money ( risk free ), then you will not be retiring at age 35 nor buying your house. it is possible to do ( but not risk free - in f"
+        }
+      ],
+      "reading": "compare the passages marked relevant against the answer: if a relevant passage is present and the answer does not follow from it, the failure is generation, not retrieval"
+    },
+    "correct": {
+      "category": "correct",
+      "query_id": "10034",
+      "question": "Tax implications of holding EWU (or other such UK ETFs) as a US citizen?",
+      "retrieval_score": 1.1006,
+      "any_relevant": true,
+      "groundedness": 0.7158,
+      "self_refused": false,
+      "answer": "Answer: my understanding is that ewu ( and ewus ) are both traded on us stock markets ( nyse & bats ), and as such these are [1]",
+      "retrieved": [
+        {
+          "rank": 1,
+          "score": 1.1006,
+          "relevant": true,
+          "text": "my understanding is that ewu ( and ewus ) are both traded on us stock markets ( nyse & bats ), and as such these are not classified as pfic. however, they do contain pfics, so ishares takes the responsibility of handling the pfics they contain and make adjustm"
+        },
+        {
+          "rank": 2,
+          "score": 0.8638,
+          "relevant": false,
+          "text": "if you are a us citizen, you need to very carefully research the us tax implications of investing in foreign stocks before you do so. the us tax rules have been set up in general to make this very unattractive."
+        },
+        {
+          "rank": 3,
+          "score": 0.5659,
+          "relevant": false,
+          "text": "as long as the relative in the uk is not a us citizen and isn't considered domiciled in the us, there will be no estate taxes imposed by the us. you can see a much lengthier explanation on this subject here. the summary is that as a us citizen or resident, you"
+        },
+        {
+          "rank": 4,
+          "score": -0.0325,
+          "relevant": false,
+          "text": "here're some findings upon researches : two main things to watch out for : estate tax and the 30 % tax withholding. these 2 could be get around by investing in luxembourg or ireland domiciled etf. for instance there's no tax withholding on ireland domiciled et"
+        },
+        {
+          "rank": 5,
+          "score": -0.7734,
+          "relevant": false,
+          "text": "\" very interesting question. while searching i also found that some precious metal etfs ( including iau ) gains are taxed at 28 % because irs considers it \" \" collectible \" \", rather than the usual long term 15 % for stocks and stock holding etfs. as for capit"
+        },
+        {
+          "rank": 6,
+          "score": -0.8428,
+          "relevant": false,
+          "text": "the company is, i read also that if you don't want to pay withholding taxes from foreign > dividends you can hold your stock in a rrsp or rrif? you don't have any withholding taxes from us entities to what they consider canadian retirement accounts. so tfsas a"
+        },
+        {
+          "rank": 7,
+          "score": -1.002,
+          "relevant": false,
+          "text": "the uk has historically aggressive financial law, inherited from dutch friendship, influence, and acquisitions by conquest. the law is so open that nearly anyone can invest through the uk without much difficulty, and citizens have nearly no restrictions on whe"
+        },
+        {
+          "rank": 8,
+          "score": -1.1191,
+          "relevant": false,
+          "text": "##holding tax, which is a special tax taken by the government of the country you bought the stock from before it is paid to your account. you do not need to declare this tax as it his already been taken by the time you receive your dividend. the rate of dwt th"
+        },
+        {
+          "rank": 9,
+          "score": -1.1631,
+          "relevant": false,
+          "text": "requires foreign financial institutions to report information on their us citizen clients to the us, irrespective of any local banking privacy laws. it's possible that your application triggered these reporting requirements. you will not be allowed to renounce"
+        },
+        {
+          "rank": 10,
+          "score": -1.165,
+          "relevant": false,
+          "text": "non - resident aliens to the us do not pay capital gains on us products. you pay tax in your home country if you have done a taxable event in your country. http : / / www. investopedia. com / ask / answers / 06 / nonusresidenttax. asp # axzz1mqdut9ru but if yo"
+        }
+      ],
+      "reading": "compare the passages marked relevant against the answer: if a relevant passage is present and the answer does not follow from it, the failure is generation, not retrieval"
+    }
+  }
+}

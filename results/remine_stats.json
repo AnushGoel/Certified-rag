@@ -1,0 +1,21 @@
+{
+  "queries": 5497,
+  "negatives_per_query": {
+    "n": 5497,
+    "mean": 16.0,
+    "std": 0.0,
+    "min": 16.0,
+    "p50": 16.0,
+    "p95": 16.0,
+    "max": 16.0
+  },
+  "overlap_with_bm25_negatives": {
+    "n": 5497,
+    "mean": 0.02,
+    "std": 0.03,
+    "min": 0.0,
+    "p50": 0.0,
+    "p95": 0.06,
+    "max": 0.19
+  }
+}

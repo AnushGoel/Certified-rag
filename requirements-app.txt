@@ -1,0 +1,5 @@
+# Streamlit results explorer — reads results/analysis.json only.
+# No torch, no transformers: the pipeline computed every number already.
+streamlit>=1.32
+pandas>=2.0
+numpy>=1.24

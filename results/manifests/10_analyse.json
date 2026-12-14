@@ -1,0 +1,16 @@
+{
+  "stage": "10_analyse",
+  "elapsed_sec": 14.2,
+  "metrics": {
+    "threshold": null,
+    "coverage": 0.0,
+    "risk": 0.0,
+    "refusal_rate": 0.0008,
+    "collapsed": false,
+    "null_fpr": 0.0
+  },
+  "artifact_sha256": "",
+  "git_commit": "",
+  "config_hash": "",
+  "finished_at": "2026-12-07T03:59:49"
+}

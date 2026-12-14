@@ -1,0 +1,14 @@
+{
+  "stage": "13_bundle",
+  "elapsed_sec": 0.3,
+  "metrics": {
+    "files": 22,
+    "bytes": 4845854,
+    "mb": 4.85,
+    "path": "/content/drive/MyDrive/certified-final/results_bundle.zip"
+  },
+  "artifact_sha256": "",
+  "git_commit": "",
+  "config_hash": "",
+  "finished_at": "2026-12-07T03:59:49"
+}

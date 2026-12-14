@@ -1,0 +1,14 @@
+{
+  "stage": "8_gentrain",
+  "elapsed_sec": 2659.8,
+  "metrics": {
+    "trained": true,
+    "examples": 5497,
+    "unanswerable_pct": 25.2,
+    "steps": 343
+  },
+  "artifact_sha256": "",
+  "git_commit": "",
+  "config_hash": "",
+  "finished_at": "2026-12-07T03:59:49"
+}

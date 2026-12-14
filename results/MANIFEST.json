@@ -1,0 +1,124 @@
+{
+  "created": "2026-12-07T04:00:18",
+  "mode": "full",
+  "device": "cuda",
+  "generator": "Qwen/Qwen2.5-1.5B-Instruct",
+  "retriever": "BAAI/bge-base-en-v1.5",
+  "steps": {
+    "10_analyse": 14.2,
+    "11_report": 6.2,
+    "12_certify": 28.4
+  },
+  "files": [
+    {
+      "path": "MANIFEST.json",
+      "bytes": 2272
+    },
+    {
+      "path": "SUMMARY.md",
+      "bytes": 4008
+    },
+    {
+      "path": "analysis.json",
+      "bytes": 78134
+    },
+    {
+      "path": "calibration.json",
+      "bytes": 2629
+    },
+    {
+      "path": "failures.jsonl",
+      "bytes": 369415
+    },
+    {
+      "path": "generator_train_log.jsonl",
+      "bytes": 14267
+    },
+    {
+      "path": "manifests/10_analyse.json",
+      "bytes": 309
+    },
+    {
+      "path": "manifests/11_report.json",
+      "bytes": 190
+    },
+    {
+      "path": "manifests/12_certify.json",
+      "bytes": 737
+    },
+    {
+      "path": "manifests/13_bundle.json",
+      "bytes": 301
+    },
+    {
+      "path": "manifests/1_data.json",
+      "bytes": 249
+    },
+    {
+      "path": "manifests/2_retriever1.json",
+      "bytes": 300
+    },
+    {
+      "path": "manifests/3_remine.json",
+      "bytes": 232
+    },
+    {
+      "path": "manifests/4_retriever2.json",
+      "bytes": 300
+    },
+    {
+      "path": "manifests/5_index.json",
+      "bytes": 210
+    },
+    {
+      "path": "manifests/6_reranker.json",
+      "bytes": 236
+    },
+    {
+      "path": "manifests/7_retrieve.json",
+      "bytes": 316
+    },
+    {
+      "path": "manifests/8_gentrain.json",
+      "bytes": 268
+    },
+    {
+      "path": "manifests/9_generate.json",
+      "bytes": 306
+    },
+    {
+      "path": "outcomes.jsonl.gz",
+      "bytes": 88550
+    },
+    {
+      "path": "remine_stats.json",
+      "bytes": 324
+    },
+    {
+      "path": "reranker_train_log.jsonl",
+      "bytes": 75895
+    },
+    {
+      "path": "results.jsonl",
+      "bytes": 1680
+    },
+    {
+      "path": "retrieval_runs.jsonl.gz",
+      "bytes": 4663927
+    },
+    {
+      "path": "retriever_metrics.json",
+      "bytes": 1063
+    },
+    {
+      "path": "stats.json",
+      "bytes": 827
+    }
+  ],
+  "total_bytes": 5306945,
+  "how_to_use": [
+    "unzip into the repository root so it becomes results/",
+    "open notebooks/project_report.ipynb and Run All",
+    "no GPU, no token and no network are required"
+  ]
+}
